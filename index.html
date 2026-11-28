@@ -319,7 +319,7 @@ function paint3D(s,dt){
  rider.root.rotation.x=s.vy*.010;const visible=new Set();
  for(const o of s.objects){const z=p-o.at;if(z> (o.type==='ramp'?rampLength+7:9)||z< -104||o.used&&!o.fly)continue;visible.add(o);const m=objectMesh(o);
  m.position.set(o.lane*LANE,o.base,z);
- if(itemColors[o.type]){m.position.y+=o.type==='fish'?.94:1.22;m.position.y+=Math.sin(t*3+o.at)*.10;m.rotation.y=o.type==='fish'?Math.sin(t*2+o.at)*.45:t*1.8+o.at*.13;m.rotation.z=Math.sin(t*2+o.at)*.09;
+ if(itemColors[o.type]){m.position.y+=o.type==='fish'?FISH_HEIGHTS[o.maneuver]:1.22;m.position.y+=Math.sin(t*3+o.at)*.10;m.rotation.y=o.type==='fish'?Math.sin(t*2+o.at)*.45:t*1.8+o.at*.13;m.rotation.z=Math.sin(t*2+o.at)*.09;
    if(o.fly){const f=clamp(o.fly.age/.38,0,1),ease=f*f*(3-2*f);m.position.set(mix(o.fly.x,s.x,ease),mix(o.fly.y,s.y+1.3,ease)+Math.sin(f*PI)*.82,mix(o.fly.z,0,ease));m.scale.setScalar(1-.43*f);m.rotation.y+=f*5}
  }
  }
@@ -328,6 +328,18 @@ function paint3D(s,dt){
  if(intro){camera.fov=portrait?41:36;const turn=Math.sin(t*.22)*.10;camera.position.set((portrait?5.3:4.65)+turn,portrait?3.05:2.70,portrait?-5.9:-4.05);look.set(0,portrait?1.54:1.40,-.18);camera.lookAt(look);camera.updateProjectionMatrix();camera.projectionMatrix.elements[8]=portrait?-.08:-.40;camera.projectionMatrix.elements[9]=portrait?.33:0}
  else{const goalFov=portrait?(boost?67:61):(boost?67:57);camera.fov+= (goalFov-camera.fov)*(1-Math.exp(-dt*6));const offset=portrait?.46:1.02;camera.position.set(s.camX+offset,s.camY+(portrait?4.96:4.60),portrait?8.05:6.60);look.set(s.camX*.64-offset*.68,s.camY+.80,portrait?-7.7:-6.6);camera.lookAt(look);camera.updateProjectionMatrix()}
  renderer.render(scene,camera)
+}
+
+const START_SPEED = 10.8;
+const CRUISE_LIMIT = 24;
+const BOOST_LIMIT = 32;
+const SPEED_RAMP_METERS = 850;
+const FISH_HEIGHTS = {normal: .94, jump: 2.45, duck: 1.25};
+
+function targetSpeed(distance, boosted) {
+  const remaining = Math.max(0, 1 - distance / SPEED_RAMP_METERS);
+  const cruise = CRUISE_LIMIT - (CRUISE_LIMIT - START_SPEED) * remaining ** 2;
+  return boosted ? Math.min(BOOST_LIMIT, cruise * 1.67) : cruise;
 }
 
 function createCourse(seed) {
@@ -355,12 +367,19 @@ function nextPower(course) {
   return course.powers.pop();
 }
 
-function thing(s, type, at, lane, base = 0) {
-  s.objects.push({type, at, lane, base, used: false, fly: null});
+function thing(s, type, at, lane, base = 0, maneuver = 'normal') {
+  s.objects.push({type, at, lane, base, maneuver, used: false, fly: null});
 }
 
 function fishLine(s, at, lane, count, gap) {
   for (let i = 0; i < count; i++) thing(s, 'fish', at + i * gap, lane);
+}
+
+function addHazard(s, type, at, lane, withFish = true) {
+  thing(s, type, at, lane);
+  if (!withFish) return;
+  const maneuver = type === 'bar' ? 'jump' : 'duck';
+  for (const offset of [-1.85, 0, 1.85]) thing(s, 'fish', at + offset, lane, 0, maneuver);
 }
 
 function beginCourse(s) {
@@ -374,14 +393,18 @@ function beginCourse(s) {
 function addSection(s) {
   const course = s.course;
   const random = course.random;
-  if (!course.segments.length) course.segments = shuffleCourse(['gates', 'weave', 'ramp', 'fork'], random);
+  if (!course.segments.length) {
+    const kinds = ['gates', 'weave', 'ramp', 'fork'];
+    if (course.nextAt >= 200) kinds.push('crossing');
+    course.segments = shuffleCourse(kinds, random);
+  }
   const kind = course.segments.pop();
   const [open, feature, side] = shuffleCourse([-1, 0, 1], random);
   const start = course.nextAt;
   const hazard = () => random() < .5 ? 'bar' : 'gate';
   let end = start;
 
-  // The open lane is a flat, unobstructed route through the entire section.
+  // Keep a clear lane outside crossings. A crossing uses one maneuver across the whole track.
   if (kind === 'ramp') {
     thing(s, 'ramp', start, feature);
     const prize = rampSpec.rise + 3 + Math.floor(random() * 10);
@@ -389,25 +412,26 @@ function addSection(s) {
     for (let u = 3; u < rampLength; u += 4) {
       if (Math.abs(u - prize) > 2) thing(s, 'fish', start + u, feature, rampY(u));
     }
-    thing(s, hazard(), start + 10 + Math.floor(random() * 15), side);
+    addHazard(s, hazard(), start + 10 + Math.floor(random() * 15), side);
     fishLine(s, start + 8, open, 4, 4);
     end += rampLength;
   } else if (kind === 'weave') {
     const spacing = 15 + Math.floor(random() * 11);
-    thing(s, hazard(), start, feature);
-    thing(s, hazard(), start + spacing, side);
+    addHazard(s, hazard(), start, feature);
+    addHazard(s, hazard(), start + spacing, side);
     fishLine(s, start - 4, open, 4, 4);
     thing(s, nextPower(course), start + spacing, feature);
     end += spacing;
+  } else if (kind === 'crossing') {
+    const type = hazard();
+    for (const lane of [-1, 0, 1]) addHazard(s, type, start, lane, lane === feature);
   } else {
-    thing(s, hazard(), start, feature);
-    if (kind === 'fork') thing(s, hazard(), start, side);
-    fishLine(s, start - 4, open, 4, 3.7);
+    addHazard(s, hazard(), start, feature);
+    if (kind === 'fork') addHazard(s, hazard(), start, side, false);
     if (random() < .55) thing(s, nextPower(course), start + 10, side);
   }
-  // Leave time to cross two lanes between sections, even at full boost.
-  const maxSpeed = (10.8 + Math.min(6.7, end * .008)) * 1.67;
-  course.nextAt = end + Math.ceil(maxSpeed * (1.20 + random() * .65));
+  const maxSpeed = targetSpeed(end, true);
+  course.nextAt = end + Math.ceil(maxSpeed * (.95 + random() * .50));
 }
 
 function extend(s) {
@@ -427,7 +451,7 @@ function chime(kind){if(!audioOn)return;try{const A=window.AudioContext||window.
  }catch{}}
 function audioUI(){$('audio').innerHTML='<i>'+icon(audioOn?'audio':'mute')+'</i>';$('audio').setAttribute('aria-pressed',String(audioOn))}
 const powerMeta={magnet:{name:'吸鱼磁铁',icon:'magnet',css:'mag',time:10},shield:{name:'潮汐护盾',icon:'shield',css:'sh',time:15},boost:{name:'疾风冲刺',icon:'bolt',css:'bo',time:5}};
-function newRun(seed = crypto.getRandomValues(new Uint32Array(1))[0]){return {mode:'title',dist:0,fish:0,x:0,y:0,vy:0,lane:0,ground:true,deck:null,crouch:0,duckTime:0,heldDown:false,steer:0,phase:0,t:0,speed:11,camY:0,camX:0,power:{magnet:0,shield:0,boost:0},grace:0,objects:[],course:createCourse(seed),notice:0,recBefore:best,cause:'',lastHud:'',inputBuffer:0}}
+function newRun(seed = crypto.getRandomValues(new Uint32Array(1))[0]){return {mode:'title',dist:0,fish:0,x:0,y:0,vy:0,lane:0,ground:true,deck:null,crouch:0,duckTime:0,heldDown:false,steer:0,phase:0,t:0,speed:START_SPEED,camY:0,camX:0,power:{magnet:0,shield:0,boost:0},grace:0,objects:[],course:createCourse(seed),notice:0,recBefore:best,cause:'',lastHud:'',inputBuffer:0}}
 let state=newRun(),previous=0,ready=false,pointer=null;
 function modeUI(next){const s=state;s.mode=next;s.heldDown=false;pointer=null;
  $('intro').hidden=next!=='title';$('hud').hidden=next==='title';$('touch').hidden=next!=='play';$('pause').hidden=next!=='play';$('overlay').hidden=next!=='pause'&&next!=='over';$('effects').hidden=next==='title';$('pickup').hidden=next!=='play'||s.notice<=0;$('speedfx').classList.toggle('on',next==='play'&&s.power.boost>0);
@@ -466,19 +490,48 @@ function vertical(s,dt,oldY){
  }
  s.inputBuffer=Math.max(0,s.inputBuffer-dt);
 }
+function collectFish(s, fish, dx, dy, dz, dt) {
+  if (fish.fly) {
+    fish.fly.age += dt;
+    if (fish.fly.age >= .38) {
+      fish.fly = null;
+      s.fish++;
+      chime('fish');
+    }
+    return;
+  }
+  if (fish.used) return;
+
+  const height = FISH_HEIGHTS[fish.maneuver];
+  if (fish.maneuver === 'normal' && s.power.magnet > 0 && dz < 8.3 && dz > -2 && Math.hypot(dx, dy * .9, dz * .55) < 5.6) {
+    fish.used = true;
+    fish.fly = {age: 0, x: fish.lane * LANE, y: fish.base + height, z: -dz};
+    return;
+  }
+  if (Math.abs(dx) > .86 || Math.abs(dz) > 1.15) return;
+  if (fish.maneuver === 'jump' && (s.ground || -dy < .94)) return;
+  if (fish.maneuver === 'duck' && (s.crouch < .86 || Math.abs(dy) > .24)) return;
+  if (fish.maneuver === 'normal' && Math.abs(dy) > 1.16) return;
+
+  fish.used = true;
+  s.fish++;
+  chime('fish');
+  burst(fish.lane * LANE, fish.base + height, -dz, 'fish', 4);
+}
+
 function sweep(s,dt){
- for(const o of s.objects){if(o.fly){o.fly.age+=dt;if(o.fly.age>=.38){o.fly=null;s.fish++;chime('fish')}continue}if(o.used||o.type==='ramp')continue;
+ for(const o of s.objects){
    const dz=o.at-s.dist,dx=o.lane*LANE-s.x,dy=o.base-s.y;
-   if(o.type==='fish'&&s.power.magnet>0&&dz<8.3&&dz>-2&&Math.hypot(dx,dy*.9,dz*.55)<5.6){o.used=true;o.fly={age:0,x:o.lane*LANE,y:o.base+.94,z:-dz};continue}
-   if(Math.abs(dz)>(o.type==='fish'?1.15:1.02)||Math.abs(dx)>(o.type==='fish'?.86:1.02))continue;
-   if(itemColors[o.type]){if(Math.abs(dy)>(o.type==='fish'?1.16:1.55))continue;o.used=true;if(o.type==='fish'){s.fish++;chime('fish');burst(s.x,s.y+1,0,'fish',4)}else powerUp(s,o.type);continue}
-   const foot=s.y,top=foot+mix(2.99,1.79,s.crouch);let hits=o.type==='gate'?foot<o.base+2.47&&top>o.base+2.045:foot<o.base+.84&&top>o.base;
+   if(o.type==='fish'){collectFish(s,o,dx,dy,dz,dt);continue}
+   if(o.used||o.type==='ramp'||Math.abs(dz)>1.02||Math.abs(dx)>1.02)continue;
+   if(itemColors[o.type]){if(Math.abs(dy)<=1.55){o.used=true;powerUp(s,o.type)}continue}
+   const foot=s.y,top=foot+mix(2.99,1.79,s.crouch);const hits=o.type==='gate'?foot<o.base+2.47&&top>o.base+2.045:foot<o.base+.84&&top>o.base;
    if(hits){obstacleHit(s,o);if(s.mode==='over')return}
  }
 }
 function step(dt){const s=state;const oldY=s.y;s.t+=dt;s.grace=Math.max(0,s.grace-dt);s.notice=Math.max(0,s.notice-dt);
  for(const k of Object.keys(s.power))s.power[k]=Math.max(0,s.power[k]-dt);
- const wanted=(10.8+Math.min(6.7,s.dist*.008))*(s.power.boost>0?1.67:1);s.speed=mix(s.speed,wanted,1-Math.exp(-dt*5));s.dist+=s.speed*dt;s.phase+=dt*s.speed*.66;
+ const wanted=targetSpeed(s.dist,s.power.boost>0);s.speed=mix(s.speed,wanted,1-Math.exp(-dt*5));s.dist+=s.speed*dt;s.phase+=dt*s.speed*.66;
  const error=s.lane*LANE-s.x;s.x+=error*(1-Math.exp(-dt*12));s.steer=mix(s.steer,clamp(error/LANE,-1,1),1-Math.exp(-dt*12));
  s.duckTime=Math.max(0,s.duckTime-dt);s.crouch=mix(s.crouch,(s.heldDown||s.duckTime>0)?1:0,1-Math.exp(-dt*20));
  vertical(s,dt,oldY);s.camX=mix(s.camX,s.x*.50,1-Math.exp(-dt*4.5));s.camY=mix(s.camY,s.deck?s.y:s.y*.48,1-Math.exp(-dt*3.8));extend(s);sweep(s,dt);if(s.mode!=='play')return;
