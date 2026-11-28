@@ -159,6 +159,7 @@ function itemModel(type){return solid(null,p=>{
 })}
 
 const LANE=2.75, CHUNK=24, SKY=0xf5d5a2;
+const CARGO={width:2.22,height:4.10,depth:1.72};
 let renderer,scene,camera,rider,road=[],distant=[],boats=[],sea,shieldBubble,magFields=[],jets=[],windLines=[],visuals=new Map(),particles=[],pickupRings=[];
 const models={},keyLightTarget=V(),look=V(),screenNode=document.getElementById('stage');
 const rampSpec={rise:12,top:17,fall:12,height:2.85};
@@ -189,6 +190,30 @@ function gateModel(over){return solid(null,p=>{
    for(const x of [-.75,-.27,.21,.69]){const s=box(p,x,.54,.185,.17,.48,.035,0xffe9b0);s.rotation.z=-.54}
  }
 })}
+function cargoModel() {
+ return solid(null, p => {
+   const {width,height,depth} = CARGO;
+   const frame = 0x30485c, panel = 0x426a91;
+   box(p,0,height/2,0,width-.08,height-.20,depth-.06,panel);
+   for (const y of [.09,height-.09]) box(p,0,y,0,width,.18,depth,frame);
+   for (const x of [-width/2+.065,width/2-.065]) {
+     for (const z of [-depth/2+.065,depth/2-.065]) box(p,x,height/2,z,.13,height,.13,frame);
+     for (const z of [-.60,-.30,0,.30,.60]) box(p,x,height/2,z,.14,height-.36,.07,0x547da1);
+   }
+   for (const sign of [-1,1]) {
+     const face = sign*depth/2;
+     for (const x of [-.84,-.56,-.28,.28,.56,.84]) box(p,x,height/2,face,.065,height-.38,.045,0x5987a9);
+     box(p,0,height/2,face,.065,height-.32,.055,frame);
+     for (const x of [-.13,.13]) {
+       box(p,x,height/2,face+sign*.05,.029,height-.43,.026,0xa7bcc4);
+       box(p,x,height*.38,face+sign*.071,.14,.05,.034,0xb9c8cd);
+     }
+     box(p,-.49,height*.74,face+sign*.06,.53,.35,.045,0xf9c35e);
+     const mark = box(p,-.49,height*.74,face+sign*.089,.047,.21,.021,frame);mark.rotation.z=.55;
+     for (const x of [-.82,.82]) box(p,x,.27,face+sign*.031,.20,.08,.024,0xf3ae49);
+   }
+ });
+}
 function roadTile(k){return solid(null,p=>{
  box(p,0,-.27,-12,8.72,.48,24,0xab7753);
  const colors=[0xe4bb96,0xdfb38c,0xe6bc95,0xeac19a,0xe1b58f];
@@ -267,7 +292,7 @@ function init3D(){
      for(let i=0;i<3;i++){const a=i*TAU/3;const m=mesh(models[key],G('spark',()=>new T.OctahedronGeometry(.055)),glow,Math.sin(a)*.55,.02+i*.08,Math.cos(a)*.55)}
    }
  }
- models.gate=gateModel(true);models.bar=gateModel(false);models.ramp=makeRamp();
+ models.gate=gateModel(true);models.bar=gateModel(false);models.ramp=makeRamp();models.cargo=cargoModel();
  const shMat=new T.MeshBasicMaterial({color:0x61dfda,transparent:true,opacity:.17,depthWrite:false});shieldBubble=mesh(scene,new T.IcosahedronGeometry(1,2),shMat);shieldBubble.visible=false;
  const wire=new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(1,1),1),new T.LineBasicMaterial({color:0xa6fff5,transparent:true,opacity:.45}));shieldBubble.add(wire);
  for(let i=0;i<2;i++){const m=new T.Mesh(new T.TorusGeometry(1,.022,6,48,.79*TAU),new T.MeshBasicMaterial({color:i?0xffa6b8:0xfb5c94,transparent:true,opacity:.65}));scene.add(m);magFields.push(m);m.visible=false}
@@ -328,15 +353,17 @@ function paint3D(s,dt){
  renderer.render(scene,camera)
 }
 
-const START_SPEED = 17.5;
+const START_SPEED = 12.5;
 const CRUISE_LIMIT = 35;
 const BOOST_LIMIT = 44;
-const SPEED_RAMP_METERS = 420;
+const SPEED_RAMP_START = 120;
+const SPEED_RAMP_END = 620;
 const FISH_HEIGHTS = {normal: .94, jump: 2.45, duck: 1.25};
 
 function targetSpeed(distance, boosted) {
-  const remaining = Math.max(0, 1 - distance / SPEED_RAMP_METERS);
-  const cruise = CRUISE_LIMIT - (CRUISE_LIMIT - START_SPEED) * remaining ** 2;
+  const progress = Math.min(1, Math.max(0, (distance - SPEED_RAMP_START) / (SPEED_RAMP_END - SPEED_RAMP_START)));
+  const eased = progress * progress * (3 - 2 * progress);
+  const cruise = START_SPEED + (CRUISE_LIMIT - START_SPEED) * eased;
   return boosted ? Math.min(BOOST_LIMIT, cruise * 1.67) : cruise;
 }
 
@@ -360,7 +387,8 @@ function shuffleCourse(values, random) {
   return values;
 }
 
-function nextPower(course) {
+function nextPower(course, at) {
+  if (at < SPEED_RAMP_START) return course.random() < .5 ? 'magnet' : 'shield';
   if (!course.powers.length) course.powers = shuffleCourse(['magnet', 'shield', 'boost'], course.random);
   return course.powers.pop();
 }
@@ -388,7 +416,8 @@ function beginCourse(s) {
   const course = s.course;
   const [fishLane, powerLane] = shuffleCourse([-1, 0, 1], course.random);
   fishLine(s, 8, fishLane, 3, 3.5);
-  thing(s, nextPower(course), 12 + course.random() * 4, powerLane);
+  const firstPowerAt = 12 + course.random() * 4;
+  thing(s, nextPower(course, firstPowerAt), firstPowerAt, powerLane);
   extend(s);
 }
 
@@ -396,7 +425,7 @@ function addSection(s) {
   const course = s.course;
   const random = course.random;
   if (!course.segments.length) {
-    const kinds = ['weave', 'ramp', 'fork', 'crossing'];
+    const kinds = ['weave', 'ramp', 'fork', 'crossing', 'cargo'];
     if (course.nextAt >= 105) kinds.push('combo', 'mixed');
     course.segments = shuffleCourse(kinds, random);
   }
@@ -409,7 +438,7 @@ function addSection(s) {
   if (kind === 'ramp') {
     thing(s, 'ramp', start, feature);
     const prize = rampSpec.rise + 3 + Math.floor(random() * 10);
-    thing(s, nextPower(course), start + prize, feature, rampY(prize));
+    thing(s, nextPower(course, start + prize), start + prize, feature, rampY(prize));
     for (let u = 3; u < rampLength; u += 4) {
       if (Math.abs(u - prize) > 2) thing(s, 'fish', start + u, feature, rampY(u));
     }
@@ -425,8 +454,12 @@ function addSection(s) {
     addHazard(s, firstType === 'bar' ? 'gate' : 'bar', second, side);
     addHazard(s, firstType === 'bar' ? 'gate' : 'bar', second, open, false);
     fishLine(s, start + 1, side, 3, 3);
-    if (random() < .6) thing(s, nextPower(course), second - 4, feature);
+    if (random() < .6) thing(s, nextPower(course, second - 4), second - 4, feature);
     end = second;
+  } else if (kind === 'cargo') {
+    thing(s, 'cargo', start, feature);
+    thing(s, 'cargo', start, side);
+    fishLine(s, start - 7, open, 5, 3.5);
   } else if (kind === 'crossing') {
     addCrossing(s, hazard(), start, feature);
   } else if (kind === 'combo') {
@@ -444,7 +477,7 @@ function addSection(s) {
   } else {
     addHazard(s, hazard(), start, feature);
     addHazard(s, hazard(), start, side, false);
-    if (random() < .45) thing(s, nextPower(course), start + 8, side);
+    if (random() < .45) thing(s, nextPower(course, start + 8), start + 8, side);
     fishLine(s, start - 3, open, 3, 3.5);
   }
   course.nextAt = end + Math.ceil(targetSpeed(end, true) * (.76 + random() * .24));
@@ -488,9 +521,11 @@ function act(cmd,hold=false){const s=state;if(s.mode!=='play')return;
 }
 function displayNotice(s,msg){s.notice=1.2;$('pickup').textContent=msg;$('pickup').hidden=false;$('announce').textContent=msg}
 function powerUp(s,type){s.power[type]=powerMeta[type].time;burst(s.x,s.y+1.10,0,type,19);chime(type);displayNotice(s,powerMeta[type].name)}
-function obstacleHit(s,o){if(s.grace>0||s.power.boost>0){o.used=true;burst(o.lane*LANE,o.base+1,0,'boost',7);return}
- if(s.power.shield>0){s.power.shield=0;s.grace=1.05;o.used=true;burst(s.x,s.y+1.4,0,'shield',30);chime('break');displayNotice(s,'护盾挡住了撞击');return}
- s.cause=o.type==='gate'?'撞到横杆':'撞到矮栏';best=Math.max(best,Math.floor(s.dist));setPref('best',best);chime('hit');modeUI('over');hud()
+function obstacleHit(s,o){if(o.type!=='cargo'){
+   if(s.grace>0||s.power.boost>0){o.used=true;burst(o.lane*LANE,o.base+1,0,'boost',7);return}
+   if(s.power.shield>0){s.power.shield=0;s.grace=1.05;o.used=true;burst(s.x,s.y+1.4,0,'shield',30);chime('break');displayNotice(s,'护盾挡住了撞击');return}
+ }
+ s.cause={gate:'撞到横杆',bar:'撞到矮栏',cargo:'撞到货柜'}[o.type];best=Math.max(best,Math.floor(s.dist));setPref('best',best);chime('hit');modeUI('over');hud()
 }
 function vertical(s,dt,oldY){
  let floor=0,surface=null;
@@ -539,7 +574,12 @@ function sweep(s,dt){
  for(const o of s.objects){
    const dz=o.at-s.dist,dx=o.lane*LANE-s.x,dy=o.base-s.y;
    if(o.type==='fish'){collectFish(s,o,dx,dy,dz,dt);continue}
-   if(o.used||o.type==='ramp'||Math.abs(dz)>1.02||Math.abs(dx)>1.02)continue;
+   if(o.used||o.type==='ramp')continue;
+   if(o.type==='cargo'){
+     if(Math.abs(dz)<=CARGO.depth/2+.60&&Math.abs(dx)<=CARGO.width/2+.25){obstacleHit(s,o);return}
+     continue;
+   }
+   if(Math.abs(dz)>1.02||Math.abs(dx)>1.02)continue;
    if(itemColors[o.type]){if(Math.abs(dy)<=1.55){o.used=true;powerUp(s,o.type)}continue}
    const foot=s.y,top=foot+mix(2.99,1.79,s.crouch);const hits=o.type==='gate'?foot<o.base+2.47&&top>o.base+2.045:foot<o.base+.84&&top>o.base;
    if(hits){obstacleHit(s,o);if(s.mode==='over')return}
