@@ -521,10 +521,9 @@ function act(cmd,hold=false){const s=state;if(s.mode!=='play')return;
 }
 function displayNotice(s,msg){s.notice=1.2;$('pickup').textContent=msg;$('pickup').hidden=false;$('announce').textContent=msg}
 function powerUp(s,type){s.power[type]=powerMeta[type].time;burst(s.x,s.y+1.10,0,type,19);chime(type);displayNotice(s,powerMeta[type].name)}
-function obstacleHit(s,o){if(o.type!=='cargo'){
-   if(s.grace>0||s.power.boost>0){o.used=true;burst(o.lane*LANE,o.base+1,0,'boost',7);return}
-   if(s.power.shield>0){s.power.shield=0;s.grace=1.05;o.used=true;burst(s.x,s.y+1.4,0,'shield',30);chime('break');displayNotice(s,'护盾挡住了撞击');return}
- }
+function obstacleHit(s,o){
+ if(o.type!=='cargo'&&(s.grace>0||s.power.boost>0)){o.used=true;burst(o.lane*LANE,o.base+1,0,'boost',7);return}
+ if(s.power.shield>0){s.power.shield=0;s.grace=1.05;o.used=true;burst(s.x,s.y+1.4,0,'shield',30);chime('break');displayNotice(s,'护盾挡住了撞击');return}
  s.cause={gate:'撞到横杆',bar:'撞到矮栏',cargo:'撞到货柜'}[o.type];best=Math.max(best,Math.floor(s.dist));setPref('best',best);chime('hit');modeUI('over');hud()
 }
 function vertical(s,dt,oldY){
@@ -576,7 +575,10 @@ function sweep(s,dt){
    if(o.type==='fish'){collectFish(s,o,dx,dy,dz,dt);continue}
    if(o.used||o.type==='ramp')continue;
    if(o.type==='cargo'){
-     if(Math.abs(dz)<=CARGO.depth/2+.60&&Math.abs(dx)<=CARGO.width/2+.25){obstacleHit(s,o);return}
+     if(Math.abs(dz)<=CARGO.depth/2+.60&&Math.abs(dx)<=CARGO.width/2+.25){
+       obstacleHit(s,o);
+       if(s.mode==='over')return;
+     }
      continue;
    }
    if(Math.abs(dz)>1.02||Math.abs(dx)>1.02)continue;
