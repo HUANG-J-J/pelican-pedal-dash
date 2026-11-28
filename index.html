@@ -104,8 +104,6 @@ function makeRider(){
      egg(p,s*.415,-.075,-.67,.09,.062,.14,C.light);
    }
    for(let i=-1;i<=1;i++){const f=egg(p,i*.13,.25,.83,.15,.098,.40,i===0?C.shade:C.tail);f.rotation.x=-.25;f.rotation.y=i*.18}
-   const bag=egg(p,0,.55,.53,.29,.23,.22,0xe9814d);bag.rotation.x=.39;
-   box(p,0,.57,.723,.31,.10,.039,0xffb368);box(p,0,.54,.752,.075,.10,.020,0x557775);
  });
  neck.position.set(0,.34,-.34);
  solid(neck,p=>{
@@ -330,10 +328,10 @@ function paint3D(s,dt){
  renderer.render(scene,camera)
 }
 
-const START_SPEED = 10.8;
-const CRUISE_LIMIT = 24;
-const BOOST_LIMIT = 32;
-const SPEED_RAMP_METERS = 850;
+const START_SPEED = 17.5;
+const CRUISE_LIMIT = 35;
+const BOOST_LIMIT = 44;
+const SPEED_RAMP_METERS = 420;
 const FISH_HEIGHTS = {normal: .94, jump: 2.45, duck: 1.25};
 
 function targetSpeed(distance, boosted) {
@@ -351,7 +349,7 @@ function createCourse(seed) {
     value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
     return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   }
-  return {seed, random, nextAt: 26 + Math.floor(random() * 8), segments: [], powers: []};
+  return {seed, random, nextAt: 22 + Math.floor(random() * 6), segments: [], powers: []};
 }
 
 function shuffleCourse(values, random) {
@@ -382,6 +380,10 @@ function addHazard(s, type, at, lane, withFish = true) {
   for (const offset of [-1.85, 0, 1.85]) thing(s, 'fish', at + offset, lane, 0, maneuver);
 }
 
+function addCrossing(s, type, at, fishLane) {
+  for (const lane of [-1, 0, 1]) addHazard(s, type, at, lane, lane === fishLane);
+}
+
 function beginCourse(s) {
   const course = s.course;
   const [fishLane, powerLane] = shuffleCourse([-1, 0, 1], course.random);
@@ -394,8 +396,8 @@ function addSection(s) {
   const course = s.course;
   const random = course.random;
   if (!course.segments.length) {
-    const kinds = ['gates', 'weave', 'ramp', 'fork'];
-    if (course.nextAt >= 200) kinds.push('crossing');
+    const kinds = ['weave', 'ramp', 'fork', 'crossing'];
+    if (course.nextAt >= 105) kinds.push('combo', 'mixed');
     course.segments = shuffleCourse(kinds, random);
   }
   const kind = course.segments.pop();
@@ -404,7 +406,6 @@ function addSection(s) {
   const hazard = () => random() < .5 ? 'bar' : 'gate';
   let end = start;
 
-  // Keep a clear lane outside crossings. A crossing uses one maneuver across the whole track.
   if (kind === 'ramp') {
     thing(s, 'ramp', start, feature);
     const prize = rampSpec.rise + 3 + Math.floor(random() * 10);
@@ -412,26 +413,41 @@ function addSection(s) {
     for (let u = 3; u < rampLength; u += 4) {
       if (Math.abs(u - prize) > 2) thing(s, 'fish', start + u, feature, rampY(u));
     }
-    addHazard(s, hazard(), start + 10 + Math.floor(random() * 15), side);
-    fishLine(s, start + 8, open, 4, 4);
+    addHazard(s, hazard(), start + 9 + Math.floor(random() * 7), side);
+    addHazard(s, hazard(), start + 28 + Math.floor(random() * 6), open);
+    fishLine(s, start + 7, open, 3, 3.5);
     end += rampLength;
   } else if (kind === 'weave') {
-    const spacing = 15 + Math.floor(random() * 11);
-    addHazard(s, hazard(), start, feature);
-    addHazard(s, hazard(), start + spacing, side);
-    fishLine(s, start - 4, open, 4, 4);
-    thing(s, nextPower(course), start + spacing, feature);
-    end += spacing;
+    const second = start + Math.ceil(targetSpeed(start, true) * (.66 + random() * .12));
+    const firstType = hazard();
+    addHazard(s, firstType, start, feature);
+    addHazard(s, firstType, start, open, false);
+    addHazard(s, firstType === 'bar' ? 'gate' : 'bar', second, side);
+    addHazard(s, firstType === 'bar' ? 'gate' : 'bar', second, open, false);
+    fishLine(s, start + 1, side, 3, 3);
+    if (random() < .6) thing(s, nextPower(course), second - 4, feature);
+    end = second;
   } else if (kind === 'crossing') {
+    addCrossing(s, hazard(), start, feature);
+  } else if (kind === 'combo') {
     const type = hazard();
-    for (const lane of [-1, 0, 1]) addHazard(s, type, start, lane, lane === feature);
+    // A full-width jump and duck must be reachable in either order, including at boost speed.
+    const second = start + Math.ceil(targetSpeed(start, true) * (1 + random() * .15));
+    addCrossing(s, type, start, feature);
+    addCrossing(s, type === 'bar' ? 'gate' : 'bar', second, feature);
+    end = second;
+  } else if (kind === 'mixed') {
+    const type = hazard();
+    addHazard(s, type, start, feature);
+    addHazard(s, type, start, side, false);
+    addHazard(s, type === 'bar' ? 'gate' : 'bar', start, open);
   } else {
     addHazard(s, hazard(), start, feature);
-    if (kind === 'fork') addHazard(s, hazard(), start, side, false);
-    if (random() < .55) thing(s, nextPower(course), start + 10, side);
+    addHazard(s, hazard(), start, side, false);
+    if (random() < .45) thing(s, nextPower(course), start + 8, side);
+    fishLine(s, start - 3, open, 3, 3.5);
   }
-  const maxSpeed = targetSpeed(end, true);
-  course.nextAt = end + Math.ceil(maxSpeed * (.95 + random() * .50));
+  course.nextAt = end + Math.ceil(targetSpeed(end, true) * (.76 + random() * .24));
 }
 
 function extend(s) {
