@@ -471,12 +471,12 @@ function chooseRider(birdId,rideId){
  rider=riderModels.get(key);
  scene.add(rider.root);
 }
-const rampSpec={rise:12,top:17,fall:12,height:2.85};
+const rampSpec={rise:12,top:17,fall:12,height:2.85,width:2.51};
 const rampLength=rampSpec.rise+rampSpec.top+rampSpec.fall;
 function rampY(local){return local<0||local>rampLength?0:rampSpec.height*Math.min(1,local/rampSpec.rise,(rampLength-local)/rampSpec.fall)}
 function hash(n){const a=Math.sin(n*127.31+.37)*43758.545;return a-Math.floor(a)}
 function makeRamp(){return solid(null,p=>{
- const width=2.51,high=rampSpec.height;
+ const {width}=rampSpec;
  for(const [a,b] of [[0,12],[12,29],[29,41]]){
    const ha=rampY(a),hb=rampY(b),len=Math.hypot(b-a,hb-ha),angle=Math.atan2(hb-ha,b-a);
    const beam=box(p,0,(ha+hb)/2-.104,-(a+b)/2,width,.20,len,0x5eb8af);beam.rotation.x=angle;
@@ -702,6 +702,8 @@ const BOOST_LIMIT = 68;
 const SPEED_RAMP_START = 120;
 const SPEED_RAMP_END = 1620;
 const LATE_RAMP_END = 4200;
+const GAUNTLET_START = 6000;
+const SLALOM_START = 9000;
 const JUMP_VELOCITY = 8;
 const GRAVITY = 18.6;
 const JUMP_APEX = JUMP_VELOCITY ** 2 / (2 * GRAVITY);
@@ -776,6 +778,11 @@ function addCrossing(s, type, at, fishLane) {
   for (const lane of [-1, 0, 1]) addHazard(s, type, at, lane, lane === fishLane);
 }
 
+function addCrateRow(s, at, openLane) {
+  for (const lane of [-1, 0, 1]) if (lane !== openLane) thing(s, 'crates', at, lane);
+  fishLine(s, at - 7, openLane, 5, 3.5);
+}
+
 function beginCourse(s) {
   const course = s.course;
   const [fishLane, barLane, gateLane] = shuffleCourse([-1, 0, 1], course.random);
@@ -791,8 +798,10 @@ function addSection(s) {
   const course = s.course;
   const random = course.random;
   if (!course.segments.length) {
-    const kinds = ['weave', 'ramp', 'fork', 'crossing', 'crates'];
+    const expert = course.nextAt >= SLALOM_START;
+    const kinds = ['weave', 'ramp', expert ? 'slalom' : 'fork', expert ? 'gauntlet' : 'crossing', 'crates'];
     if (course.nextAt >= 105) kinds.push('combo', 'mixed');
+    if (course.nextAt >= GAUNTLET_START) kinds.push('gauntlet');
     course.segments = shuffleCourse(kinds, random);
   }
   const kind = course.segments.pop();
@@ -823,18 +832,29 @@ function addSection(s) {
     if (random() < .6) thing(s, nextPower(course, second - 4), second - 4, feature);
     end = second;
   } else if (kind === 'crates') {
-    thing(s, 'crates', start, feature);
-    thing(s, 'crates', start, side);
-    fishLine(s, start - 7, open, 5, 3.5);
+    addCrateRow(s, start, open);
+  } else if (kind === 'slalom') {
+    const outer = feature === 0 ? side : feature;
+    const last = random() < .5 ? outer : -outer;
+    const gap = Math.ceil(targetSpeed(start, true) * (.58 + random() * .07));
+    end = start + 2 * gap;
+    addCrateRow(s, start, outer);
+    addCrateRow(s, start + gap, 0);
+    addCrateRow(s, end, last);
   } else if (kind === 'crossing') {
     addCrossing(s, hazard(), start, feature);
-  } else if (kind === 'combo') {
+  } else if (kind === 'combo' || kind === 'gauntlet') {
     const type = hazard();
-    // A full-width jump and duck must be reachable in either order, including at boost speed.
-    const second = start + Math.ceil(targetSpeed(start, true) * (1 + random() * .15));
+    const triple = kind === 'gauntlet';
+    const roll = random();
+    const gap = Math.ceil(targetSpeed(start, true) * (triple ? .76 + roll * .07 : 1 + roll * .15));
     addCrossing(s, type, start, feature);
-    addCrossing(s, type === 'bar' ? 'gate' : 'bar', second, feature);
-    end = second;
+    addCrossing(s, type === 'bar' ? 'gate' : 'bar', start + gap, feature);
+    end = start + gap;
+    if (triple) {
+      end += gap;
+      addCrossing(s, type, end, feature);
+    }
   } else if (kind === 'mixed') {
     const type = hazard();
     addHazard(s, type, start, feature);
@@ -849,7 +869,8 @@ function addSection(s) {
   const roll = random();
   const earlyGap = targetSpeed(end, true) * (.76 + roll * .24);
   // Leave time to land before another jump, while letting rows arrive faster late in the run.
-  const lateGap = targetSpeed(end, false) * (.92 + roll * .18);
+  const density = rampProgress(end, GAUNTLET_START, SLALOM_START);
+  const lateGap = targetSpeed(end, false) * (.92 + roll * (.18 - .13 * density));
   const gap = earlyGap + (lateGap - earlyGap) * lateCourseProgress(end);
   course.nextAt = end + Math.ceil(gap);
 }
@@ -946,9 +967,7 @@ function revive(){
 }
 function act(cmd,hold=false){const s=state;if(s.mode!=='play')return;
  if(cmd==='left'||cmd==='right'){
-   const target=clamp(s.lane+(cmd==='left'?-1:1),-1,1);
-   const edge=s.objects.find(o=>o.type==='ramp'&&o.lane===target&&o!==s.deck&&rampY(s.dist+s.speed*.08-o.at)>s.y+.28);
-   if(!edge)s.lane=target
+   s.lane=clamp(s.lane+(cmd==='left'?-1:1),-1,1);
  }
  if(cmd==='jump'){if(s.ground){s.ground=false;s.vy=JUMP_VELOCITY;s.deck=null;s.duckTime=0;s.heldDown=false;chime('jump')}else if(s.vy<0)s.inputBuffer=.13}
  if(cmd==='down'){if(!s.heldDown&&s.duckTime<.2)chime('down');s.duckTime=1.05;s.heldDown=hold;if(!s.ground)s.vy=Math.min(-10,s.vy)}
@@ -966,16 +985,33 @@ function obstacleHit(s,o){
  best=Math.max(best,Math.floor(s.dist));setPref('best',best);
  chime('hit');$('announce').textContent=s.cause;modeUI('crash');hud();
 }
-function vertical(s,dt,oldY){
+function vertical(s,dt,previousDistance,previousX){
  let floor=0,surface=null;
- for(const o of s.objects){if(o.type!=='ramp'||Math.abs(s.x-o.lane*LANE)>1.26)continue;
-   const u=s.dist-o.at;if(u<0||u>rampLength)continue;const h=rampY(u);
-   // Enter at the foot of a slope or land on it from above. Changing lanes underneath leaves the rider below.
-   if(o===s.deck||oldY>=h-.13){if(h>=floor){floor=h;surface=o}}
+ const halfWidth=rampSpec.width/2;
+ for(const o of s.objects){
+   if(o.type!=='ramp')continue;
+   const local=s.dist-o.at,center=o.lane*LANE;
+   if(local<0||local>rampLength||Math.abs(s.x-center)>halfWidth)continue;
+   const previousOffset=previousX-center;
+   if(Math.abs(previousOffset)>halfWidth){
+     // At a side entry, test the height where the rider crosses the edge.
+     const fraction=(Math.abs(previousOffset)-halfWidth)/Math.abs(s.x-previousX);
+     const entryTime=dt*fraction;
+     const edgeHeight=rampY(mix(previousDistance,s.dist,fraction)-o.at);
+     const reachable=s.ground?s.y+.18:s.y+(s.vy-GRAVITY*entryTime)*entryTime+.012;
+     if(edgeHeight>0&&edgeHeight>reachable){
+       s.x=previousX;
+       s.lane=clamp(o.lane+Math.sign(previousOffset),-1,1);
+       continue;
+     }
+   }
+   const height=rampY(local);
+   if(height>=floor){floor=height;surface=o;}
  }
- if(s.ground&&s.y-floor>.17){s.ground=false;s.vy=Math.min(0,s.vy);s.deck=null}
+ const leftDeck=s.deck&&Math.abs(s.x-s.deck.lane*LANE)>halfWidth;
+ if(s.ground&&leftDeck&&s.y-floor>.17){s.ground=false;s.vy=0;s.deck=null}
  if(!s.ground){s.vy-=GRAVITY*dt;s.y+=s.vy*dt}
- if(s.ground||(s.vy<=0&&s.y<=floor+.012)){s.y=floor;s.vy=0;s.ground=true;s.deck=surface;
+ if(s.ground||((surface||s.vy<=0)&&s.y<=floor+.012)){s.y=floor;s.vy=0;s.ground=true;s.deck=surface;
    if(s.inputBuffer>0){s.inputBuffer=0;act('jump')}
  }
  s.inputBuffer=Math.max(0,s.inputBuffer-dt);
@@ -1038,12 +1074,12 @@ function sweep(s,dt){
    if(hits){obstacleHit(s,o);if(s.mode!=='play')return}
  }
 }
-function step(dt){const s=state;const oldY=s.y;s.t+=dt;s.grace=Math.max(0,s.grace-dt);s.notice=Math.max(0,s.notice-dt);
+function step(dt){const s=state;const previousDistance=s.dist,previousX=s.x;s.t+=dt;s.grace=Math.max(0,s.grace-dt);s.notice=Math.max(0,s.notice-dt);
  for(const k of Object.keys(s.power))s.power[k]=Math.max(0,s.power[k]-dt);
  const wanted=targetSpeed(s.dist,s.power.boost>0);s.speed=mix(s.speed,wanted,1-Math.exp(-dt*5));s.dist+=s.speed*dt;s.phase+=dt*s.speed*.66;
  const error=s.lane*LANE-s.x;s.x+=error*(1-Math.exp(-dt*12));s.steer=mix(s.steer,clamp(error/LANE,-1,1),1-Math.exp(-dt*12));
  s.duckTime=Math.max(0,s.duckTime-dt);s.crouch=mix(s.crouch,(s.heldDown||s.duckTime>0)?1:0,1-Math.exp(-dt*20));
- vertical(s,dt,oldY);s.camX=mix(s.camX,s.x*.50,1-Math.exp(-dt*4.5));s.camY=mix(s.camY,s.deck?s.y:s.y*.48,1-Math.exp(-dt*3.8));extend(s);sweep(s,dt);if(s.mode!=='play')return;
+ vertical(s,dt,previousDistance,previousX);s.camX=mix(s.camX,s.x*.50,1-Math.exp(-dt*4.5));s.camY=mix(s.camY,s.deck?s.y:s.y*.48,1-Math.exp(-dt*3.8));extend(s);sweep(s,dt);if(s.mode!=='play')return;
  s.objects=s.objects.filter(o=>o.fly||o.at+(o.type==='ramp'?rampLength:0)>s.dist-10);hud()
 }
 function hud(){const s=state;const active=Object.keys(powerMeta).filter(k=>s.power[k]>0);
