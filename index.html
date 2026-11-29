@@ -272,17 +272,15 @@ function makeRider(birdId='pelican',rideId='bike'){
  });
  head.position.set(0,.86*bird.neck,-.12);
  solid(head,p=>{
+   if(birdId==='puffin'){puffinHead(p,bird);return}
+   if(birdId==='macaw'){macawHead(p,bird);return}
    egg(p,0,0,0,.36,.36,.40,bird.head,28);
-   if(birdId==='pelican')pelicanBill(p);else shortBeak(p,birdId);
+   pelicanBill(p);
    for(const s of [-1,1]){
-     if(bird.face)egg(p,s*.227,-.022,-.176,.154,.230,.226,bird.face,24);
      egg(p,s*.327,.050,-.17,.065,.074,.073,bird.eyeRing,20);
      egg(p,s*.371,.052,-.182,.038,.054,.055,bird.iris,20);
      egg(p,s*.4,.051,-.195,.015,.041,.035,0x15272b,16);
      egg(p,s*.412,.07,-.208,.012,.014,.013,0xfffcf1,12);
-     if(birdId==='macaw')for(let i=0;i<3;i++){
-       const stripe=egg(p,s*(.378-i*.009),.001-i*.032,-.112+i*.024,.012,.011,.039-i*.006,0x744947,12);stripe.rotation.x=-.22;
-     }
      rod(p,[s*.29,.13,-.22],[s*.34,-.12,.12],.023,bird.brim)
    }
    const cap=mesh(p,G('helmet',()=>new T.SphereGeometry(1,32,14,0,TAU,0,1.51)),bird.cap,0,.07,.02);cap.scale.set(.38,.312,.411);
@@ -347,9 +345,9 @@ const BIRDS = {
   pelican: {body:0xfff0cf, head:0xfff9e2, wing:0xe4dcc6, feather:[0xf5ebd3,0xdae0d4,0x617c80], coverts:[0xfff5df,0xf1e7d1],tail:0x496268,eyeRing:0xd5b482,iris:0x435d62,
     cap:0x35b7a9, brim:0x176567, trim:0xffd382, scarf:0xe85847, leg:0xe69c38, foot:0xfbb141, neck:1, bodyWidth:1},
   puffin: {body:0x243447, head:0x233141, breast:0xfff8e9, face:0xf9f2e6, wing:0x33495c, feather:[0x43576a,0x31455b,0x24384b], coverts:[0x3d5266,0x354b5f],tail:0x243644,eyeRing:0xf38848,iris:0x49505a,
-    cap:0x647dc2, brim:0x3d518b, trim:0xffdb9a, scarf:0x58b8af, leg:0xe98232, foot:0xf99b3e, neck:.52, bodyWidth:1.12},
-  macaw: {body:0xe7543e, head:0xf06549, face:0xffe9d3, wing:0xf2ac44, feather:[0xffc64d,0x3aa7c4,0x255d9e], coverts:[0xffd266,0xed7e4b],tail:0x356dac,eyeRing:0xf3d3a0,iris:0xbf863a,
-    cap:0xf6bb4c, brim:0x9d5925, trim:0xffe8a4, scarf:0x4ba7c7, leg:0x8f839a, foot:0x9c91a4, neck:.66, bodyWidth:.88}
+    scarf:0x58b8af, leg:0xe98232, foot:0xf99b3e, neck:.52, bodyWidth:1.12},
+  macaw: {body:0xe7543e, head:0xf06549, face:0xffe9d3, wing:0xf2ac44, feather:[0xffc64d,0x3aa7c4,0x255d9e], coverts:[0xffd266,0xed7e4b],tail:0x356dac,eyeRing:0xffedcd,iris:0xe7b84a,
+    scarf:0x4ba7c7, leg:0x8f839a, foot:0x9c91a4, neck:.66, bodyWidth:.88}
 };
 
 const RIDES = {
@@ -358,28 +356,58 @@ const RIDES = {
   board: {bodyY:1.18, radius:.135}
 };
 
-function shortBeak(p, birdId) {
-  if (birdId==='puffin') {
-    billSurface(p,[
-      [-.25,.159,.031,.124,.134,0x49596c],[-.34,.168,.036,.188,.160,0x63717c],
-      [-.385,.156,.028,.208,.175,0x65737a],[-.420,.148,.022,.216,.183,0xf8cb75],
-      [-.469,.136,.013,.215,.182,0xffcd72],[-.507,.124,.007,.197,.175,0xf17d43],
-      [-.600,.093,-.009,.156,.146,0xf98b43],[-.710,.063,-.026,.097,.088,0xfab44e],
-      [-.806,.014,-.031,.014,.024,0xf59a43]
-    ]);
-    for (const s of [-1,1]) egg(p,s*.141,-.101,-.392,.060,.055,.072,0xec9a4b,20);
-    return;
+function sideEye(p, side, x, y, z, rim, iris) {
+  egg(p,side*x,y,z,.044,.074,.075,rim,20);
+  egg(p,side*(x+.035),y,z-.012,.027,.052,.048,iris,16);
+  egg(p,side*(x+.054),y,z-.020,.020,.037,.028,0x172333,16);
+  egg(p,side*(x+.071),y+.021,z-.033,.008,.013,.013,0xfff8e8,12);
+}
+
+function puffinHead(p, bird) {
+  egg(p,0,-.032,.024,.372,.309,.369,bird.head,24);
+  egg(p,0,.098,.060,.339,.223,.323,0x192a3b,24);
+  for (const side of [-1,1]) {
+    const cheek=egg(p,side*.262,-.050,-.144,.139,.233,.286,bird.face,24);
+    cheek.rotation.y=side*.20;
+    sideEye(p,side,.353,.044,-.205,bird.eyeRing,bird.iris);
+    egg(p,side*.140,-.104,-.380,.059,.060,.071,0xed9540,20);
   }
   billSurface(p,[
-    [-.26,.158,-.105,.060,.063,0x3c4351],[-.38,.156,-.123,.052,.076,0x383b45],
-    [-.51,.103,-.127,.044,.050,0x303946],[-.59,.014,-.112,.010,.012,0x252c37]
+    [-.23,.162,.023,.12,.127,0x495964],[-.34,.167,.028,.197,.170,0x61798d],
+    [-.38,.157,.027,.218,.178,0x577085],[-.415,.150,.023,.222,.179,0xffd16b],
+    [-.455,.144,.015,.221,.176,0xffcd58],[-.502,.130,.008,.194,.157,0xeb6533],
+    [-.620,.096,-.008,.141,.114,0xfe883d],[-.735,.054,-.035,.074,.065,0xfc9f4a],
+    [-.812,.011,-.043,.012,.017,0xf2913f]
+  ]);
+}
+
+function macawHead(p, bird) {
+  egg(p,0,.046,.027,.305,.381,.342,bird.head,28);
+  egg(p,0,.169,-.074,.281,.281,.266,0xfa6545,24);
+  for (const side of [-1,1]) {
+    const cheek=egg(p,side*.218,-.012,-.171,.114,.232,.226,bird.face,24);
+    cheek.rotation.y=side*.16;
+    sideEye(p,side,.295,.092,-.216,bird.eyeRing,bird.iris);
+    for(let i=0;i<3;i++){
+      const mark=egg(p,side*(.315-i*.008),.008-i*.048,-.143+i*.014,.015,.011,.078-i*.012,0x7c4647,12);
+      mark.rotation.x=-.20;
+    }
+  }
+  for(const x of [-.15,0,.15]){
+    const crown=featherShape(p,x,.313-Math.abs(x)*.24,.26,.105,.104,.33-Math.abs(x)*.22,x===0?0xf77948:0xd7473c);
+    crown.rotation.x=.30;
+    crown.rotation.y=x*.7;
+  }
+  billSurface(p,[
+    [-.22,.160,-.114,.072,.074,0x383644],[-.378,.173,-.144,.061,.082,0x393646],
+    [-.513,.128,-.151,.040,.059,0x2e303a],[-.603,.022,-.128,.014,.017,0x272832]
   ]);
   billSurface(p,[
-    [-.24,.159,.039,.147,.072,0xecbb8b],[-.35,.192,.055,.178,.078,0xf5d5a7],
-    [-.46,.191,.045,.187,.082,0xf5dab3],[-.55,.170,.021,.167,.088,0xf1cea0],
-    [-.62,.141,-.029,.140,.085,0x947a69],[-.681,.109,-.107,.101,.073,0x514752],
-    [-.705,.069,-.163,.066,.054,0x393746],[-.712,.027,-.206,.031,.027,0x33333f],
-    [-.716,.009,-.230,.010,.011,0x2d323d]
+    [-.21,.169,.043,.139,.084,0xd2a389],[-.355,.205,.062,.187,.089,0xf6d6b0],
+    [-.473,.199,.053,.197,.079,0xffe4bf],[-.570,.173,.029,.171,.094,0xefd1aa],
+    [-.632,.152,-.026,.149,.104,0xb08d80],[-.678,.123,-.098,.107,.089,0x5d4b53],
+    [-.700,.088,-.159,.075,.069,0x413845],[-.704,.051,-.215,.046,.045,0x302d3b],
+    [-.687,.012,-.268,.012,.012,0x282632]
   ]);
 }
 
@@ -461,7 +489,8 @@ function makeSmallRide(chassis, rideId, wheels) {
 
 const LANE=2.75, CHUNK=24, SKY=0xf5d5a2;
 const CRATE_STACK={width:2.24,height:3.75,depth:1.76};
-let renderer,scene,camera,rider,road=[],distant=[],boats=[],sea,shieldBubble,magFields=[],jets=[],windLines=[],visuals=new Map(),particles=[],pickupRings=[];
+const NET_FRAME={width:2.36,height:3.12,depth:.90};
+let renderer,scene,camera,rider,road=[],roadCuts=[],distant=[],boats=[],sea,shieldBubble,magFields=[],jets=[],windLines=[],visuals=new Map(),particles=[],pickupRings=[];
 const models={},keyLightTarget=V(),look=V(),screenNode=document.getElementById('stage');
 const riderModels = new Map();
 function chooseRider(birdId,rideId){
@@ -529,19 +558,72 @@ function crateStackModel() {
    }
  });
 }
-function roadTile(k){return solid(null,p=>{
- box(p,0,-.27,-12,8.72,.48,24,0xab7753);
- const colors=[0xe4bb96,0xdfb38c,0xe6bc95,0xeac19a,0xe1b58f];
- for(let i=0;i<12;i++){box(p,0,-.023,-(i+.5)*2,8.53,.046,1.979,colors[(i+k)%5]);
-   for(const x of [-3.89,3.89])box(p,x,.004,-(i+.5)*2,.035,.012,.10,0xa57c60)}
- for(const x of [-LANE/2,LANE/2])for(let d=1.8;d<24;d+=4.8)box(p,x,.006,-d,.083,.016,1.44,0xffe8af);
- for(const x of [-4.25,4.25]){
-   box(p,x,.05,-12,.19,.12,24,0x3e8781);
-   for(let d=1.7;d<24;d+=6){box(p,x,.075,-d,.205,.10,1.95,0xf6d59b);box(p,x,-.90,-d,.28,1.8,.31,0x795e50)}
-   for(let d=0;d<24;d+=6){cyl(p,x,.38,-d,.070,.091,.76,0x5e7a6b,8);cyl(p,x,.76,-d,.088,.09,.08,0xf3c18a,8);
-     rod(p,[x,.60,-d],[x,.44,-d-3],.034,0xa28e70);rod(p,[x,.44,-d-3],[x,.60,-d-6],.034,0xa28e70)}
+function netFrameModel(){return solid(null,p=>{
+ const {width,height,depth}=NET_FRAME;
+ const post=0x326b6c, rope=0x285a64;
+ const edge=width/2-.09;
+ for(const x of [-edge,edge]){
+   box(p,x,.13,0,.22,.26,depth,0xa67551);
+   rod(p,[x,.15,0],[x,height,0],.076,post);
+   rod(p,[x,.13,-depth*.43],[x,.94,0],.047,post);
+   egg(p,x,height,0,.11,.11,.11,0xeea454,12);
  }
- if(k%2===0){const x=k%4===0?4.42:-4.42;rod(p,[x,0,-15],[x,3.05,-15],.041,0x586c64);const f=prism(p,[[0,0],[.68,-.13],[0,-.38]],.022,k%4?0xffb54a:0xf37954);f.position.set(x,3.01,-15)}
+ rod(p,[-edge,.26,.03],[edge,.26,.03],.053,post);
+ rod(p,[-edge,height-.08,.03],[edge,height-.08,.03],.058,post);
+ const columns=7, rows=8;
+ const knot=(i,j)=>[mix(-edge,edge,i/columns),mix(.27,height-.10,j/rows),.04+.15*Math.sin(PI*i/columns)*Math.sin(PI*j/rows)];
+ for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
+   const a=knot(i,j);
+   if(i<columns)rod(p,a,knot(i+1,j),.027,rope,undefined,5);
+   if(j<rows)rod(p,a,knot(i,j+1),.026,rope,undefined,5);
+ }
+ for(const x of [-.82,-.49,-.16,.16,.49,.82])egg(p,x,height-.12,.076,.107,.093,.085,0xf1a04c,12);
+ const marker=group(p);marker.position.set(.03,1.64,.20);marker.rotation.z=-.13;
+ box(marker,0,0,0,1.08,.31,.08,0xe98850);
+ for(const x of [-.33,0,.33])box(marker,x,0,.048,.115,.32,.018,0xffe1a1).rotation.z=-.40;
+})}
+function gapLipModel(){return solid(null,p=>{
+ box(p,0,-.245,.20,8.61,.36,.40,0x996443);
+ for(let i=0;i<15;i++){
+   const x=(i-7)*.551;
+   box(p,x,.012,.37,.53,.036,.53,i%2?0xffdea0:0xef8952);
+   const shard=box(p,x,-.10,.045,.49,.16,.23+hash(i+17)*.37,i%2?0xc99565:0xb78056);
+   shard.rotation.x=.30+hash(i+6)*.45;
+ }
+ for(const x of [-4.09,4.09]){
+   box(p,x,-.63,.23,.28,1.28,.32,0x936141);
+   cyl(p,x,.28,.30,.068,.091,.56,0x7b6850,8);
+   egg(p,x,.59,.30,.139,.132,.139,0xffb856,12);
+   cyl(p,x,.548,.30,.141,.141,.05,0x477c78,12);
+ }
+})}
+function roadTile(k,cutStart=CHUNK,cutEnd=CHUNK){return solid(null,p=>{
+ const colors=[0xe4bb96,0xdfb38c,0xe6bc95,0xeac19a,0xe1b58f];
+ for(const [from,to] of [[0,cutStart],[cutEnd,CHUNK]]){
+   if(from>=to)continue;
+   const panel=(x,y,center,w,h,length,color)=>{
+     const a=Math.max(from,center-length/2),b=Math.min(to,center+length/2);
+     if(a<b)box(p,x,y,-(a+b)/2,w,h,b-a,color);
+   };
+   panel(0,-.27,CHUNK/2,8.72,.48,CHUNK,0xab7753);
+   for(let i=0;i<CHUNK/2;i++){
+     panel(0,-.023,(i+.5)*2,8.53,.046,1.979,colors[(i+k)%5]);
+     for(const x of [-3.89,3.89])panel(x,.004,(i+.5)*2,.035,.012,.10,0xa57c60);
+   }
+   for(const x of [-LANE/2,LANE/2])for(let d=1.8;d<CHUNK;d+=4.8)panel(x,.006,d,.083,.016,1.44,0xffe8af);
+   for(const x of [-4.25,4.25]){
+     panel(x,.05,CHUNK/2,.19,.12,CHUNK,0x3e8781);
+     for(let d=1.7;d<CHUNK;d+=6){panel(x,.075,d,.205,.10,1.95,0xf6d59b);panel(x,-.90,d,.28,1.8,.31,0x795e50)}
+     for(let d=0;d<CHUNK;d+=6){
+       if(d>=from&&d<to){cyl(p,x,.38,-d,.070,.091,.76,0x5e7a6b,8);cyl(p,x,.76,-d,.088,.09,.08,0xf3c18a,8)}
+       for(const [start,y1,y2] of [[d,.60,.44],[d+3,.44,.60]]){
+         const a=Math.max(from,start),b=Math.min(to,start+3);
+         if(a<b)rod(p,[x,mix(y1,y2,(a-start)/3),-a],[x,mix(y1,y2,(b-start)/3),-b],.034,0xa28e70);
+       }
+     }
+   }
+   if(k%2===0&&from<=15&&15<to){const x=k%4===0?4.42:-4.42;rod(p,[x,0,-15],[x,3.05,-15],.041,0x586c64);const f=prism(p,[[0,0],[.68,-.13],[0,-.38]],.022,k%4?0xffb54a:0xf37954);f.position.set(x,3.01,-15)}
+ }
 })}
 function pine(p,x,z,y,h){cyl(p,x,y+h*.15,z,.10*h,.12*h,h*.38,0x795c4a,7);for(let i=0;i<3;i++)cyl(p,x,y+h*(.4+.21*i),z,.006,h*(.33-.055*i),h*(.59-.08*i),[0x3c7a64,0x518b65,0x73a477][i],7)}
 function hut(p,x,y,z,s,wall,roof){
@@ -608,6 +690,7 @@ function init3D(){
    }
  }
  models.gate=gateModel(true);models.bar=gateModel(false);models.ramp=makeRamp();models.crates=crateStackModel();
+ models.net=netFrameModel();models.gap=gapLipModel();
  const shMat=new T.MeshBasicMaterial({color:0x61dfda,transparent:true,opacity:.17,depthWrite:false});shieldBubble=mesh(scene,new T.IcosahedronGeometry(1,2),shMat);shieldBubble.visible=false;
  const wire=new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(1,1),1),new T.LineBasicMaterial({color:0xa6fff5,transparent:true,opacity:.45}));shieldBubble.add(wire);
  for(let i=0;i<2;i++){const m=new T.Mesh(new T.TorusGeometry(1,.022,6,48,.79*TAU),new T.MeshBasicMaterial({color:i?0xffa6b8:0xfb5c94,transparent:true,opacity:.65}));scene.add(m);magFields.push(m);m.visible=false}
@@ -617,11 +700,30 @@ function init3D(){
  resizeWorld();new ResizeObserver(resizeWorld).observe(screenNode)
 }
 function resizeWorld(){if(!renderer)return;const w=screenNode.clientWidth,h=screenNode.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-function worldEnv(distance,t,scenerySeed){
+function placeRoadTile(i, position, block, gaps){
+ const start=block*CHUNK;
+ const gap=gaps.find(o=>o.at<start+CHUNK&&o.at+o.length>start);
+ const previous=roadCuts[i];
+ if(previous?.gap!==gap){
+   if(previous?.mesh){scene.remove(previous.mesh);previous.mesh.geometry.dispose()}
+   roadCuts[i]=undefined;
+   if(gap){
+     const from=clamp(gap.at-start,0,CHUNK),to=clamp(gap.at+gap.length-start,0,CHUNK);
+     const part=from>0||to<CHUNK?roadTile(i,from,to):null;
+     if(part){part.receiveShadow=true;scene.add(part)}
+     roadCuts[i]={gap,mesh:part};
+   }
+ }
+ road[i].visible=!gap;
+ road[i].position.z=position;
+ const cut=roadCuts[i]?.mesh;
+ if(cut)cut.position.z=position;
+}
+function worldEnv(distance,t,scenerySeed,gaps){
  for(let i=0;i<road.length;i++){
    const mid=(distance+(i+1)*CHUNK)%(road.length*CHUNK)-5*CHUNK;
-   road[i].position.z=mid;
    const village=distant[i],block=Math.round((distance-mid)/CHUNK);
+   placeRoadTile(i,mid,block,gaps);
    if(village.userData.seed!==scenerySeed||village.userData.block!==block){
      const key=(scenerySeed??0)%1048576+block*17;
      village.scale.x=scenerySeed===null?1:(hash(key)<.5?-1:1)*(.90+.22*hash(key+1));
@@ -634,13 +736,24 @@ function worldEnv(distance,t,scenerySeed){
  for(let i=0;i<boats.length;i++){const z=(distance+i*24+7)%168-116;boats[i].position.set((i%2?-1:1)*(9+hash(i)*5),Math.sin(t*1.1+i)*.055,z);boats[i].rotation.z=Math.sin(t+i)*.045;boats[i].rotation.y=i%2?.28:-.85}
  sea.material.uniforms.time.value=t;sea.material.uniforms.travel.value=distance%600;
 }
-function objectMesh(o){if(!visuals.has(o)){
- const m=models[o.type].clone();m.castShadow=o.type!=='fish';m.receiveShadow=o.type==='ramp';scene.add(m);visuals.set(o,m)
- }return visuals.get(o)}
+function objectMesh(o){
+ if(visuals.has(o))return visuals.get(o);
+ const front=models[o.type].clone();
+ front.castShadow=o.type!=='fish';front.receiveShadow=o.type==='ramp';
+ let visual=front;
+ if(o.type==='gap'){
+   const far=front.clone();
+   far.position.z=-o.length;far.rotation.y=PI;
+   visual=group();visual.add(front,far);
+ }
+ scene.add(visual);visuals.set(o,visual);
+ return visual;
+}
 function clearVisuals(){for(const m of visuals.values())scene.remove(m);visuals.clear();for(const x of particles)scene.remove(x.m);for(const x of pickupRings){scene.remove(x.m);x.m.material.dispose()}particles=[];pickupRings=[]}
 const particleGeometry=new T.OctahedronGeometry(1,0);
-function burst(x,y,z,type,count=14){for(let i=0;i<count;i++){const m=mesh(scene,particleGeometry,itemColors[type]||0xffc467,x,y,z),a=i*2.39996,sp=1.5+Math.random()*2.4;m.scale.setScalar(.07+Math.random()*.08);particles.push({m,v:V(Math.cos(a)*sp,1.0+Math.random()*3,Math.sin(a)*sp),life:.55+Math.random()*.26,total:.82})}
- const m=mesh(scene,G('pickRing',()=>new T.TorusGeometry(1,.035,6,42)),new T.MeshBasicMaterial({color:itemColors[type]||0xffdc76,transparent:true,opacity:.9,depthWrite:false}),x,y,z);m.rotation.x=-PI/2;pickupRings.push({m,age:0})
+function burst(x,y,z,type,count=14){const color=type==='splash'?0x9de5df:itemColors[type];
+ for(let i=0;i<count;i++){const m=mesh(scene,particleGeometry,color||0xffc467,x,y,z),a=i*2.39996,sp=1.5+Math.random()*2.4;m.scale.setScalar(.07+Math.random()*.08);particles.push({m,v:V(Math.cos(a)*sp,1.0+Math.random()*3,Math.sin(a)*sp),life:.55+Math.random()*.26,total:.82})}
+ const m=mesh(scene,G('pickRing',()=>new T.TorusGeometry(1,.035,6,42)),new T.MeshBasicMaterial({color:color||0xffdc76,transparent:true,opacity:.9,depthWrite:false}),x,y,z);m.rotation.x=-PI/2;pickupRings.push({m,age:0})
 }
 function effects3D(s,dt){
  const t=s.t,px=s.x,py=s.y;
@@ -655,10 +768,18 @@ function fishBob(fish,time){
  return Math.sin(time*3+fish.at)*(fish.maneuver==='jump'?.044:.10);
 }
 function tipRider(s){
- const {age,side}=s.crash;
+ const {age,side,type}=s.crash;
+ const root=rider.root;
+ if(type==='gap'){
+   const drop=clamp(age/.80,0,1);
+   root.position.z=-1.42*drop;
+   root.position.y-=4.6*drop**2;
+   root.rotation.x-=.96*drop;
+   root.rotation.z+=side*.28*drop;
+   return;
+ }
  const recoil=Math.sin(Math.PI*clamp(age/.27,0,1));
  const fall=T.MathUtils.smoothstep(age,.12,.73);
- const root=rider.root;
  root.position.x+=side*(.12*recoil+.66*fall);
  root.position.y=mix(s.y,rider.rideId==='board'?.45:.34,fall)+.22*recoil;
  root.position.z=.50*(1-Math.exp(-age*7));
@@ -669,11 +790,15 @@ function tipRider(s){
 function paint3D(s,dt){
  const intro=s.mode==='title',p=s.dist,t=s.t,portrait=camera.aspect<1,boost=s.power.boost>0;
  scene.fog.near=32+12*lateCourseProgress(p);
- worldEnv(p,t,intro?null:s.course.seed);rider.root.position.set(s.x,s.y,0);pose(rider,intro?t:s.phase,s.crouch,s.steer,boost?1:0,intro);
+ const gaps=s.objects.filter(o=>o.type==='gap');
+ worldEnv(p,t,intro?null:s.course.seed,gaps);rider.root.position.set(s.x,s.y,0);pose(rider,intro?t:s.phase,s.crouch,s.steer,boost?1:0,intro);
  rider.root.rotation.x=s.vy*.010;
  if(s.crash)tipRider(s);
  const visible=new Set(),fishView=Math.min(104,42+p*.50);
- for(const o of s.objects){const z=p-o.at;if(!o.fly&&(z>(o.type==='ramp'?rampLength+7:9)||z< -(o.type==='fish'?fishView:104)||o.used))continue;visible.add(o);const m=objectMesh(o);
+ for(const o of s.objects){const z=p-o.at;
+ const trailing=o.type==='ramp'?rampLength+7:o.type==='gap'?o.length+9:9;
+ if(!o.fly&&(z>trailing||z< -(o.type==='fish'?fishView:104)||(o.used&&o.type!=='gap')))continue;
+ visible.add(o);const m=objectMesh(o);
  m.position.set(o.lane*LANE,o.base,z);
  if(itemColors[o.type]){m.position.y+=o.type==='fish'?o.height+fishBob(o,t):1.22+Math.sin(t*3+o.at)*.10;m.rotation.y=o.type==='fish'?Math.sin(t*2+o.at)*.45:t*1.8+o.at*.13;m.rotation.z=Math.sin(t*2+o.at)*.09;
    if(o.fly){const f=clamp(o.fly.age/o.fly.duration,0,1),ease=f*f*(3-2*f);m.position.set(mix(o.fly.x,s.x,ease),mix(o.fly.y,s.y+1.3,ease)+Math.sin(f*PI)*.64,mix(o.fly.z,0,ease));m.scale.setScalar(1-.43*f);m.rotation.y+=f*5}
@@ -702,6 +827,8 @@ const LATE_BOOST_SPEED = 68;
 const SPEED_RAMP_START = 120;
 const SPEED_RAMP_END = 1620;
 const LATE_RAMP_END = 4200;
+const NET_START = 3200;
+const GAP_START = 4300;
 const GAUNTLET_START = 6000;
 const SLALOM_START = 9000;
 const JUMP_VELOCITY = 8;
@@ -755,22 +882,28 @@ function nextPower(course, at) {
 }
 
 function thing(s, type, at, lane, base = 0, maneuver = 'normal', height = FISH_HEIGHTS[maneuver]) {
-  s.objects.push({type, at, lane, base, maneuver, height, used: false, fly: null});
+  const object = {type, at, lane, base, maneuver, height, used: false, fly: null};
+  s.objects.push(object);
+  return object;
 }
 
 function fishLine(s, at, lane, count, gap) {
   for (let i = 0; i < count; i++) thing(s, 'fish', at + i * gap, lane);
 }
 
+function jumpFish(s, at, lane) {
+  const speed = targetSpeed(at, false);
+  for (const time of [-.35, -.175, 0, .175, .35]) {
+    const height = FISH_HEIGHTS.jump - GRAVITY * time ** 2 / 2;
+    thing(s, 'fish', at + speed * time, lane, 0, 'jump', height);
+  }
+}
+
 function addHazard(s, type, at, lane, withFish = true) {
   thing(s, type, at, lane);
   if (!withFish) return;
   if (type === 'bar') {
-    const speed = targetSpeed(at, false);
-    for (const time of [-.35, -.175, 0, .175, .35]) {
-      const height = FISH_HEIGHTS.jump - GRAVITY * time ** 2 / 2;
-      thing(s, 'fish', at + speed * time, lane, 0, 'jump', height);
-    }
+    jumpFish(s, at, lane);
   } else {
     for (const offset of [-1.85, 0, 1.85]) thing(s, 'fish', at + offset, lane, 0, 'duck');
   }
@@ -780,9 +913,16 @@ function addCrossing(s, type, at, fishLane) {
   for (const lane of [-1, 0, 1]) addHazard(s, type, at, lane, lane === fishLane);
 }
 
-function addCrateRow(s, at, openLane) {
-  for (const lane of [-1, 0, 1]) if (lane !== openLane) thing(s, 'crates', at, lane);
+function addBlockedRow(s, type, at, openLane) {
+  for (const lane of [-1, 0, 1]) if (lane !== openLane) thing(s, type, at, lane);
   fishLine(s, at - 7, openLane, 5, 3.5);
+}
+
+function addGap(s, at, fishLane) {
+  const gap = thing(s, 'gap', at, 0);
+  gap.length = Math.ceil(Math.min(24, targetSpeed(at,false)*.25));
+  jumpFish(s, at + gap.length/2, fishLane);
+  return gap;
 }
 
 function beginCourse(s) {
@@ -800,10 +940,15 @@ function addSection(s) {
   const course = s.course;
   const random = course.random;
   if (!course.segments.length) {
-    const expert = course.nextAt >= SLALOM_START;
-    const kinds = ['weave', 'ramp', expert ? 'slalom' : 'fork', expert ? 'gauntlet' : 'crossing', 'crates'];
-    if (course.nextAt >= 105) kinds.push('combo', 'mixed');
-    if (course.nextAt >= GAUNTLET_START) kinds.push('gauntlet');
+    const at = course.nextAt;
+    const late = at >= GAUNTLET_START;
+    const expert = at >= SLALOM_START;
+    const openRoute = expert ? 'slalom' : late ? 'net' : 'fork';
+    const kinds = ['weave', 'ramp', openRoute, expert ? 'net' : 'crossing', 'crates'];
+    if (at >= 105) kinds.push('combo', 'mixed');
+    if (at >= NET_START) kinds.push('net');
+    if (at >= GAP_START) kinds.push('gap');
+    if (late) kinds.push('gauntlet');
     course.segments = shuffleCourse(kinds, random);
   }
   const kind = course.segments.pop();
@@ -834,15 +979,21 @@ function addSection(s) {
     if (random() < .6) thing(s, nextPower(course, second - 4), second - 4, feature);
     end = second;
   } else if (kind === 'crates') {
-    addCrateRow(s, start, open);
+    addBlockedRow(s, 'crates', start, open);
+  } else if (kind === 'net') {
+    const outer = open === 0 ? feature : open;
+    addBlockedRow(s, 'net', start, outer);
+  } else if (kind === 'gap') {
+    const gap = addGap(s, start, feature);
+    end += gap.length;
   } else if (kind === 'slalom') {
     const outer = feature === 0 ? side : feature;
     const last = random() < .5 ? outer : -outer;
     const gap = Math.ceil(targetSpeed(start, true) * (.58 + random() * .07));
     end = start + 2 * gap;
-    addCrateRow(s, start, outer);
-    addCrateRow(s, start + gap, 0);
-    addCrateRow(s, end, last);
+    addBlockedRow(s, 'crates', start, outer);
+    addBlockedRow(s, 'crates', start + gap, 0);
+    addBlockedRow(s, 'crates', end, last);
   } else if (kind === 'crossing') {
     addCrossing(s, hazard(), start, feature);
   } else if (kind === 'combo' || kind === 'gauntlet') {
@@ -941,12 +1092,12 @@ function revive(){
  const s=state;
  if(s.mode!=='over'||s.revived||!s.crash)return;
  if(!changeWallet(-REVIVE_COST)){hud();return}
- const {obstacleAt}=s.crash;
+ const {obstacleAt,exitAt}=s.crash;
  s.revived=true;
  s.crash=null;
  s.cause='';
- s.dist=Math.max(s.dist,obstacleAt+3.5);
- s.objects=s.objects.filter(o=>o.at!==obstacleAt||!['gate','bar','crates'].includes(o.type));
+ s.dist=Math.max(s.dist,exitAt+3.5);
+ s.objects=s.objects.filter(o=>o.at!==obstacleAt||!['gate','bar','crates','net'].includes(o.type));
  s.x=s.lane*LANE;
  s.y=0;
  s.vy=0;
@@ -977,13 +1128,15 @@ function act(cmd,hold=false){const s=state;if(s.mode!=='play')return;
 function displayNotice(s,msg){s.notice=1.2;$('pickup').textContent=msg;$('pickup').hidden=false;$('announce').textContent=msg}
 function powerUp(s,type){s.power[type]=powerMeta[type].time;burst(s.x,s.y+1.10,0,type,19);chime(type);displayNotice(s,powerMeta[type].name)}
 function obstacleHit(s,o){
- if(o.type!=='crates'&&(s.grace>0||s.power.boost>0)){o.used=true;burst(o.lane*LANE,o.base+1,0,'boost',7);return}
- if(s.power.shield>0){s.power.shield=0;s.grace=1.05;o.used=true;burst(s.x,s.y+1.4,0,'shield',30);chime('break');displayNotice(s,'护盾挡住了撞击');return}
- s.cause={gate:'撞到横杆',bar:'撞到矮栏',crates:'撞到木箱'}[o.type];
- s.crash={age:0,side:s.lane===0?(s.steer<0?-1:1):-s.lane,obstacleAt:o.at};
+ const fall=o.type==='gap';
+ const breakable=o.type==='gate'||o.type==='bar';
+ if(breakable&&(s.grace>0||s.power.boost>0)){o.used=true;burst(o.lane*LANE,o.base+1,0,'boost',7);return}
+ if(s.power.shield>0){s.power.shield=0;s.grace=1.05;o.used=true;burst(s.x,s.y+1.4,0,'shield',30);chime('break');displayNotice(s,fall?'护盾托过断桥':'护盾挡住了撞击');return}
+ s.cause={gate:'撞到横杆',bar:'撞到矮栏',crates:'撞到木箱',net:'撞上拦网',gap:'从断桥落水'}[o.type];
+ s.crash={age:0,type:o.type,side:s.lane===0?(s.steer<0?-1:1):-s.lane,obstacleAt:o.at,exitAt:o.at+(fall?o.length:0)};
  s.power.boost=0;s.power.magnet=0;
  const impactHeight=o.type==='gate'?2.1:o.type==='bar'?.62:1.02;
- burst(s.x,o.base+impactHeight,s.dist-o.at,'impact',18);
+ burst(s.x,fall?-1.32:o.base+impactHeight,fall?-.72:s.dist-o.at,fall?'splash':'impact',fall?24:18);
  best=Math.max(best,Math.floor(s.dist));setPref('best',best);
  chime('hit');$('announce').textContent=s.cause;modeUI('crash');hud();
 }
@@ -1063,8 +1216,16 @@ function sweep(s,dt){
    const dz=o.at-s.dist,dx=o.lane*LANE-s.x,dy=o.base-s.y;
    if(o.type==='fish'){collectFish(s,o,dx,dy,dz,dt);continue}
    if(o.used||o.type==='ramp')continue;
-   if(o.type==='crates'){
-     if(Math.abs(dz)<=CRATE_STACK.depth/2+.60&&Math.abs(dx)<=CRATE_STACK.width/2+.25){
+   if(o.type==='gap'){
+     if(dz<=0&&dz>-o.length&&s.y<=.012){
+       obstacleHit(s,o);
+       if(s.mode!=='play')return;
+     }
+     continue;
+   }
+   const blocker=o.type==='crates'?CRATE_STACK:o.type==='net'?NET_FRAME:null;
+   if(blocker){
+     if(Math.abs(dz)<=blocker.depth/2+.60&&Math.abs(dx)<=blocker.width/2+.25){
        obstacleHit(s,o);
        if(s.mode!=='play')return;
      }
@@ -1082,7 +1243,7 @@ function step(dt){const s=state;const previousDistance=s.dist,previousX=s.x;s.t+
  const error=s.lane*LANE-s.x;s.x+=error*(1-Math.exp(-dt*12));s.steer=mix(s.steer,clamp(error/LANE,-1,1),1-Math.exp(-dt*12));
  s.duckTime=Math.max(0,s.duckTime-dt);s.crouch=mix(s.crouch,(s.heldDown||s.duckTime>0)?1:0,1-Math.exp(-dt*20));
  vertical(s,dt,previousDistance,previousX);s.camX=mix(s.camX,s.x*.50,1-Math.exp(-dt*4.5));s.camY=mix(s.camY,s.deck?s.y:s.y*.48,1-Math.exp(-dt*3.8));extend(s);sweep(s,dt);if(s.mode!=='play')return;
- s.objects=s.objects.filter(o=>o.fly||o.at+(o.type==='ramp'?rampLength:0)>s.dist-10);hud()
+ s.objects=s.objects.filter(o=>o.fly||o.at+(o.type==='ramp'?rampLength:o.type==='gap'?o.length+CHUNK:0)>s.dist-10);hud()
 }
 function hud(){const s=state;const active=Object.keys(powerMeta).filter(k=>s.power[k]>0);
  const key=[s.mode,Math.floor(s.dist),s.fish,best,fishWallet,!!s.deck,s.notice>0,...active.map(k=>k+Math.ceil(s.power[k]))].join('|');if(key===s.lastHud)return;s.lastHud=key;
