@@ -166,9 +166,26 @@ function featherShape(p,x,y,z,w,h,length,color){
   feather.scale.set(w,h,length);
   return feather;
 }
+function balanceWing(body, side, bird){
+ const wing=group(body);
+ wing.position.set(side*.36,.35,.055);
+ solid(wing,p=>{
+   const shoulder=egg(p,side*.12,0,.06,.215,.126,.318,bird.wing,24);
+   shoulder.rotation.y=side*.29;
+   for(let i=0;i<5;i++){
+     const feather=featherShape(p,side*(.29-i*.048),-.034-i*.013,.12+i*.052,.082,.050,.27-i*.013,bird.feather[Math.min(2,Math.floor(i*.65))]);
+     feather.rotation.y=side*(.94-i*.145);
+   }
+   for(let i=0;i<3;i++){
+     const covert=featherShape(p,side*(.14+i*.061),.055,.073+i*.024,.075,.042,.151,bird.coverts[i%2]);
+     covert.rotation.y=side*.72;
+   }
+ });
+ return {wing,side};
+}
 function makeRider(birdId='pelican',rideId='bike'){
  const bird=BIRDS[birdId],ride=RIDES[rideId];
- const root=group(),chassis=group(root),body=group(root),neck=group(body),head=group(neck),wheels=[],legs=[],arms=[];
+ const root=group(),chassis=group(root),body=group(root),neck=group(body),head=group(neck),wheels=[],legs=[],arms=[],balanceWings=[];
  if(rideId==='bike'){
  solid(chassis,p=>{
    for(const side of [-1,1]){let x=.13*side;
@@ -206,7 +223,7 @@ function makeRider(birdId='pelican',rideId='bike'){
  solid(body,p=>{
    egg(p,0,.29,.15,.51*bird.bodyWidth,.48,.78,bird.body,28);
    if(bird.breast)egg(p,0,.265,-.195,.441,.39,.502,bird.breast,24);
-   for(const s of [-1,1]){
+   if(rideId!=='board')for(const s of [-1,1]){
      const wing=egg(p,s*.387,.33,.17,.192,.33,.59,bird.wing,24);wing.rotation.x=.19;
      for(let i=0;i<5;i++){
        const f=featherShape(p,s*(.455+i*.019),.34-i*.057,.37+i*.043,.111,.070,.29+i*.025,bird.feather[Math.min(2,Math.floor(i*.62))]);
@@ -255,12 +272,15 @@ function makeRider(birdId='pelican',rideId='bike'){
    const a=cyl(root,0,0,0,.058,.077,1,bird.leg,7),b=cyl(root,0,0,0,.045,.052,1,bird.foot,7);
    const foot=solid(root,p=>{egg(p,0,0,-.03,.106,.046,.19,bird.foot);for(const dx of [-.055,.055])egg(p,dx,-.004,-.15,.056,.034,.10,bird.foot);if(rideId==='bike')box(p,0,-.058,-.06,.22,.047,.15,C.deep)});
    legs.push({side,a,b,foot});
-   const arm=cyl(root,0,0,0,.069,.096,1,bird.wing,8);
-   const tip=egg(root,0,0,0,.091,.080,.145,bird.feather[0],10);
-   arms.push({side,arm,tip});
+   if(rideId==='board')balanceWings.push(balanceWing(body,side,bird));
+   else{
+     const arm=cyl(root,0,0,0,.069,.096,1,bird.wing,8);
+     const tip=egg(root,0,0,0,.091,.080,.145,bird.feather[0],10);
+     arms.push({side,arm,tip});
+   }
  }
  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material===bakedMaterial)o.material=riderFinish}});
- return {root,body,neck,head,wheels,legs,arms,ride,rideId,birdId}
+ return {root,body,neck,head,wheels,legs,arms,balanceWings,ride,rideId,birdId}
 }
 const upVector=V(0,1,0),diff=V();
 function joint(m,a,b){diff.subVectors(b,a);m.position.copy(a).lerp(b,.5);m.scale.y=diff.length();m.quaternion.setFromUnitVectors(upVector,diff.normalize())}
@@ -281,10 +301,12 @@ function pose(r,t,duck,steer,boost,idle=false){
  }
  for(const a of r.arms){
    const shoulder=V(a.side*.345,.31,.015).applyEuler(r.body.rotation).add(r.body.position);
-   const grip=r.rideId==='board'
-     ? V(a.side*.73,r.ride.bodyY+.32-duck*.32,.12+a.side*steer*.2)
-     : V(a.side*r.ride.grip,r.ride.gripY,r.ride.gripZ);
+   const grip=V(a.side*r.ride.grip,r.ride.gripY,r.ride.gripZ);
    joint(a.arm,shoulder,grip);a.tip.position.copy(grip);
+ }
+ for(const {wing,side} of r.balanceWings){
+   wing.rotation.z=side*(.18+Math.sin(t*.52)*.08-duck*.44)+steer*.19;
+   wing.rotation.y=side*(-.16-duck*.32);
  }
 }
 const itemColors={magnet:0xff6682,shield:0x6ce8de,boost:0xffb63f,fish:0xffce57};
@@ -848,11 +870,14 @@ function collectFish(s, fish, dx, dy, dz, dt) {
   if (fish.used) return;
 
   const height = fish.height;
-  // Give every lane the same time to react to the magnet, including on a ramp or during a boost.
-  const reach = Math.max(12, s.speed * .54);
-  if (s.power.magnet > 0 && dz >= -2 && dz <= reach) {
+  const magnetReach = Math.max(12, s.speed * .54);
+  const magnetPull = s.power.magnet > 0 && dz >= -2 && dz <= magnetReach;
+  // During a dash, scoop up fish in the current lane at any height.
+  const dashPickup = s.power.boost > 0 && Math.abs(dx) <= .86 && dz >= -1.15 && dz <= Math.max(1.15, s.speed * .065);
+  if (magnetPull || dashPickup) {
     awardFish(s,fish);
-    fish.fly = {age:0,duration:.30+Math.max(0,dz)/reach*.14,x:fish.lane*LANE,y:fish.base+height+fishBob(fish,s.t),z:-dz};
+    const duration = magnetPull ? .30 + Math.max(0,dz)/magnetReach*.14 : .22;
+    fish.fly = {age:0,duration,x:fish.lane*LANE,y:fish.base+height+fishBob(fish,s.t),z:-dz};
     return;
   }
   if (Math.abs(dx) > .86 || Math.abs(dz) > 1.15) return;
