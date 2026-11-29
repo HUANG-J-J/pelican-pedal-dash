@@ -6,6 +6,10 @@
 .controls-help summary{width:max-content;cursor:pointer;font-size:13px;font-weight:700}.controls-help[open] summary{margin-bottom:9px}
 
 .intro .wordmark{margin-top:0}
+.intro-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;max-width:100%}
+.social-link{display:inline-flex;align-items:center;min-height:40px;padding-inline:2px;color:#fff0cc;font-size:12px;font-weight:750;text-underline-offset:.24em;pointer-events:auto}
+.social-link:hover{color:#fff}
+.social-link:focus-visible{outline:2px solid #ffb557;outline-offset:3px;border-radius:3px}
 .garage{display:grid;gap:13px;margin:13px 0 22px;pointer-events:auto}
 .garage fieldset{margin:0;padding:0;border:0;min-width:0}
 .garage legend{padding:0;margin:0 0 6px;color:#ffebc6;font-weight:750;font-size:12px;letter-spacing:.10em}
@@ -74,7 +78,10 @@
       <button type="button" data-value="board" style="--swatch:#bfa5ff">滑板</button>
     </div></fieldset>
   </div>
-  <button class="primary" id="start"><i data-i="play"></i>开始跑酷</button>
+  <div class="intro-actions">
+    <button class="primary" id="start"><i data-i="play"></i>开始跑酷</button>
+    <a class="social-link" href="https://x.com/JJBondBuilds" target="_blank" rel="noopener noreferrer">X：JJBondBuilds</a>
+  </div>
 </div>
 <div class="hud" hidden id="hud"><div class="readout"><i data-i="route"></i><strong id="distance">0</strong><small>m</small></div><div class="readout gold"><i data-i="fish"></i><strong id="fish">0</strong></div><div id="heightChip" hidden>高架</div></div><button id="pause" hidden class="pause" aria-label="暂停"><i data-i="pause"></i></button><div id="effects" class="effects"></div><div id="pickup" class="pickup" hidden></div><div class="speedfx" id="speedfx"></div>
 <div class="shade" id="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><i data-i="flag"></i><h2 id="modalTitle"></h2><p id="modalText"></p><button class="primary" id="primary"></button><div class="rescue" id="rescue" hidden><button class="rescue-button" id="revive" aria-describedby="rescueBalance"><i data-i="fish"></i>续骑一次 · <span id="reviveCost"></span> 鱼币</button><small id="rescueBalance"></small></div><button class="secondary" id="home">返回主页</button></section></div><div class="shade" id="unavailable" hidden><section class="dialog"><h2>无法开启 3D 画面</h2><p>请启用浏览器的图形加速，再重新加载游戏。</p></section></div></section>
@@ -1286,7 +1293,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.altKey||e.ctrlKey)return
  if(e.repeat){if(state.mode==='play'&&map[key])e.preventDefault();return}
  if(key==='KeyM'){toggleAudio();return}if(key==='KeyF'){full();return}
  if((key==='KeyP'||key==='Escape')&&['pause','play'].includes(state.mode)){e.preventDefault();pause();return}
- if(e.target.closest?.('button')&&(key==='Enter'||key==='Space')&&state.mode!=='play')return;
+ if(e.target.closest?.('button,a[href]')&&(key==='Enter'||key==='Space')&&state.mode!=='play')return;
  if(state.mode==='title'&&(key==='Enter'||key==='Space')){e.preventDefault();start();return}
  if(state.mode==='play'&&map[key]){e.preventDefault();act(map[key],map[key]==='down')}
 });
