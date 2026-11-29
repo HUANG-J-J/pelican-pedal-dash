@@ -4,12 +4,59 @@
 @media(max-width:650px) and (orientation:portrait){.shell{width:94vw}header{height:61px}.brandmark{width:34px;height:34px;font-size:35px;border-radius:10px}.brand{gap:8px}.brand strong{font-size:17px}.brand small{font-size:7px}.record{font-size:10px;margin-right:2px;gap:3px}.record b{font-size:14px}.toolbar{gap:5px}.ico{width:29px;height:29px}.ico svg{width:15px;height:15px}.stage{aspect-ratio:.72;border-radius:15px}.intro{padding:6%;justify-content:flex-start;background:linear-gradient(180deg,#163e4bee,#153b4899 20%,transparent 55%)}.compass{font-size:10px;padding:3px 7px}.wordmark{margin-top:13px;font-size:9px}h1{font-size:clamp(52px,14vw,75px);margin:1px 0 6px}.intro p{font-size:11px;letter-spacing:0;margin-bottom:12px}.primary{padding:8px 14px;font-size:14px}.tracktag{right:10px;bottom:10px;font-size:10px}.hud{top:9px;left:9px}.readout{padding:6px 8px;height:30px}.readout strong{font-size:16px}.readout i svg{width:15px}.effects{left:9px;top:44px}.pause{right:9px;top:9px;width:31px;height:31px}.pickup{top:18%}.guide{flex-wrap:wrap;padding:12px 0;margin:14px 0;gap:12px}.keys{display:none}.mobile-keys{display:block;font-size:11px}.manual{gap:12px}.loot{gap:15px}.loot h2{display:block;font-size:12px}.touch:not([hidden]){display:flex;gap:6px;margin-top:9px}.touch button{flex:1;background:#fdf9eb;border:1px solid #adbbac;border-radius:8px;height:37px;font-weight:750}}
 @media(max-height:520px) and (orientation:landscape){header{height:40px}.brandmark{width:27px;height:27px;font-size:26px}.brand strong{font-size:13px}.brand small{font-size:6px}.stage{height:calc(100dvh - 92px);aspect-ratio:auto}.compass{font-size:10px;padding:3px 8px}.wordmark{margin-top:8px}h1{font-size:12vh}.intro p{margin-bottom:10px}.guide{margin:10px 0;padding:6px}.primary{padding:6px 14px}.dialog{padding:9px 25px}}
 .controls-help summary{width:max-content;cursor:pointer;font-size:13px;font-weight:700}.controls-help[open] summary{margin-bottom:9px}
+
+.intro .wordmark{margin-top:0}
+.garage{display:grid;gap:13px;margin:13px 0 22px;pointer-events:auto}
+.garage fieldset{margin:0;padding:0;border:0;min-width:0}
+.garage legend{padding:0;margin:0 0 6px;color:#ffebc6;font-weight:750;font-size:12px;letter-spacing:.10em}
+.choices{display:flex;gap:6px}
+.choices button{
+  display:flex;align-items:center;gap:6px;min-height:35px;padding:5px 10px;border:1px solid #d7ebce68;
+  border-radius:8px;background:#17464bea;color:#fff9e5;white-space:nowrap;font-size:12px;font-weight:750
+}
+.choices button::before{content:"";height:9px;width:9px;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px #fffae05c}
+.choices button:hover{background:#23636a}
+.choices button[aria-pressed=true]{background:#fff0ce;border-color:#fff5d8;color:#1d4442}
+.choices button[aria-pressed=true]::before{box-shadow:0 0 0 1px #143d4670}
+.stage.home-stage{min-height:435px}
+@media(max-width:650px) and (orientation:portrait){
+  .stage.home-stage{min-height:510px;aspect-ratio:.67}
+  .intro{padding:19px 18px;background:linear-gradient(180deg,#133c48f2 0%,#154450db 22%,#16454c71 43%,transparent 62%)}
+  .intro h1{margin-bottom:4px}
+  .garage{gap:7px;margin:5px 0 12px}
+  .garage legend{display:inline-block;float:left;line-height:30px;margin:0 8px 0 0;font-size:11px}
+  .choices{gap:4px}
+  .choices button{gap:4px;min-height:30px;padding:4px 7px;font-size:11px}
+  .choices button::before{height:7px;width:7px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .stage.home-stage{min-height:300px}
+  .garage{gap:7px;margin:4px 0 9px}
+  .garage legend{margin-bottom:4px;font-size:10px}
+  .choices button{min-height:26px;padding:2px 8px;font-size:11px}
+}
 </style></head>
 <body><main class="shell"><header><div class="brand"><em class="brandmark">≈</em><div><strong>海风街机</strong><small>SEABREEZE ARCADE</small></div></div><div class="toolbar"><span class="record">最佳距离 <b id="best">0</b> m</span><button class="ico" id="audio" aria-label="音效" title="音效 (M)"><i data-i="audio"></i></button><button class="ico" id="full" aria-label="全屏" title="全屏 (F)"><i data-i="full"></i></button></div></header>
-<section class="stage" id="stage" tabindex="-1" aria-label="鹈鹕飞骑 3D 游戏"><canvas id="world" aria-label="海港三车道，鹈鹕面向赛道前方骑行"></canvas>
-<div id="intro" class="intro"><div class="compass"><span class="sun"></span>海港赛道 <b>3D</b></div><div class="wordmark">PELICAN PEDAL DASH</div><h1>鹈鹕<span>飞骑</span></h1><button class="primary" id="start"><i data-i="play"></i>开始骑行</button></div>
+<section class="stage home-stage" id="stage" tabindex="-1" aria-label="鹈鹕飞骑 3D 游戏"><canvas id="world" aria-label="海港三车道与骑手预览"></canvas>
+<div id="intro" class="intro">
+  <div class="wordmark">PELICAN PEDAL DASH</div>
+  <h1>鹈鹕<span>飞骑</span></h1>
+  <div class="garage" aria-label="车库">
+    <fieldset><legend>骑手</legend><div class="choices" data-choice="bird">
+      <button type="button" data-value="pelican" style="--swatch:#fff1cb">鹈鹕</button>
+      <button type="button" data-value="puffin" style="--swatch:#7789aa">海鹦</button>
+      <button type="button" data-value="macaw" style="--swatch:#ff765b">金刚鹦鹉</button>
+    </div></fieldset>
+    <fieldset><legend>骑具</legend><div class="choices" data-choice="ride">
+      <button type="button" data-value="bike" style="--swatch:#ff9d6c">自行车</button>
+      <button type="button" data-value="scooter" style="--swatch:#79dfc5">滑板车</button>
+      <button type="button" data-value="board" style="--swatch:#bfa5ff">滑板</button>
+    </div></fieldset>
+  </div>
+  <button class="primary" id="start"><i data-i="play"></i>开始跑酷</button>
+</div>
 <div class="hud" hidden id="hud"><div class="readout"><i data-i="route"></i><strong id="distance">0</strong><small>m</small></div><div class="readout gold"><i data-i="fish"></i><strong id="fish">0</strong></div><div id="heightChip" hidden>高架</div></div><button id="pause" hidden class="pause" aria-label="暂停"><i data-i="pause"></i></button><div id="effects" class="effects"></div><div id="pickup" class="pickup" hidden></div><div class="speedfx" id="speedfx"></div>
-<div class="shade" id="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><i data-i="flag"></i><h2 id="modalTitle"></h2><p id="modalText"></p><button class="primary" id="primary"></button><button class="secondary" id="home">返回码头</button></section></div><div class="shade" id="unavailable" hidden><section class="dialog"><h2>无法开启 3D 画面</h2><p>请启用浏览器的图形加速，再重新加载游戏。</p></section></div></section>
+<div class="shade" id="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><i data-i="flag"></i><h2 id="modalTitle"></h2><p id="modalText"></p><button class="primary" id="primary"></button><button class="secondary" id="home">返回主页</button></section></div><div class="shade" id="unavailable" hidden><section class="dialog"><h2>无法开启 3D 画面</h2><p>请启用浏览器的图形加速，再重新加载游戏。</p></section></div></section>
 <div id="touch" hidden class="touch"><button data-act="left" aria-label="左移">←</button><button data-act="down">↓ 下蹲</button><button data-act="jump">↑ 跳跃</button><button data-act="right" aria-label="右移">→</button></div>
 <section class="guide"><details class="controls-help"><summary>操作</summary><div class="keys"><span><kbd>←</kbd><kbd>→</kbd> 变道</span><span><kbd>↑</kbd> 跳跃</span><span><kbd>↓</kbd> 下蹲</span><span><kbd>P</kbd> 暂停</span></div><div class="mobile-keys">左右滑变道 · 上滑跳跃 · 下滑下蹲</div></details><div class="loot"><h2>赛道道具</h2><span><i class="mag" data-i="magnet"></i>磁铁</span><span><i class="sh" data-i="shield"></i>护盾</span><span><i class="bo" data-i="bolt"></i>冲刺</span></div></section><div role="status" aria-live="polite" id="announce" class="sr"></div></main><script>/* The MIT License
 
@@ -71,8 +118,10 @@ function beakPart(p,lower){
   for(let layer=0;layer<ringPts.length-1;layer++)for(let i=0;i<8;i++){const j=(i+1)%8,A=ringPts[layer],B=ringPts[layer+1];points.push(...A[i],...B[i],...A[j],...A[j],...B[i],...B[j])}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.computeVertexNormals();const m=mesh(p,geo,shade,0,.04,-.25);return m
 }
-function makeRider(){
- const root=group(),chassis=group(root),body=group(root),neck=group(body),head=group(neck),wheels=[],legs=[];
+function makeRider(birdId='pelican',rideId='bike'){
+ const bird=BIRDS[birdId],ride=RIDES[rideId];
+ const root=group(),chassis=group(root),body=group(root),neck=group(body),head=group(neck),wheels=[],legs=[],arms=[];
+ if(rideId==='bike'){
  solid(chassis,p=>{
    for(const side of [-1,1]){let x=.13*side;
      rod(p,[x,.5,.90],[x*.65,1.03,.16],.044,C.orange);rod(p,[x,.5,.90],[x*.65,.54,-.08],.046,C.orange);
@@ -94,57 +143,77 @@ function makeRider(){
      rod(p,[-.105,0,0],[.105,0,0],.053,C.deep);box(p,.015,.31,.14,.03,.063,.115,0xf4ad43)
    })
  }
- body.position.set(0,1.37,.05);
+ }else makeSmallRide(chassis,rideId,wheels);
+ body.position.set(0,ride.bodyY,.05);
  solid(body,p=>{
-   egg(p,0,.29,.15,.51,.48,.78,C.white,16);
+   egg(p,0,.29,.15,.51*bird.bodyWidth,.48,.78,bird.body,16);
+   if(bird.breast)egg(p,0,.265,-.195,.441,.39,.502,bird.breast,16);
    for(const s of [-1,1]){
-     const wing=egg(p,s*.395,.31,.20,.19,.34,.66,C.shade,12);wing.rotation.x=.18;
-     for(let i=0;i<3;i++){const f=egg(p,s*(.39+.046*i),.28-i*.055,.32+i*.081,.103,.125,.44-i*.045,i===0?0xfff4d9:i===1?0xe8e3c8:0x789190);f.rotation.x=.18}
-     rod(p,[s*.34,.36,-.1],[s*.41,-.035,-.60],.085,C.white,.064);
-     egg(p,s*.415,-.075,-.67,.09,.062,.14,C.light);
+     const wing=egg(p,s*.395,.31,.20,.19,.34,.66,bird.wing,12);wing.rotation.x=.18;
+     for(let i=0;i<3;i++){const f=egg(p,s*(.39+.046*i),.28-i*.055,.32+i*.081,.103,.125,.44-i*.045,bird.feather[i]);f.rotation.x=.18}
    }
-   for(let i=-1;i<=1;i++){const f=egg(p,i*.13,.25,.83,.15,.098,.40,i===0?C.shade:C.tail);f.rotation.x=-.25;f.rotation.y=i*.18}
+   for(let i=-1;i<=1;i++){
+     const length=birdId==='macaw'?(i===0?.74:.57):birdId==='puffin'?.29:.40;
+     const feather=egg(p,i*.13,.25,.70+length*.32,.15,.098,length,i===0?bird.feather[1]:bird.tail);
+     feather.rotation.x=birdId==='macaw'?.13:-.25;feather.rotation.y=i*.18;
+   }
  });
  neck.position.set(0,.34,-.34);
  solid(neck,p=>{
-   egg(p,0,.38,-.04,.225,.51,.235,C.light,14).rotation.x=-.14;
-   egg(p,0,.12,.02,.267,.15,.27,C.orange);
-   const scarf=egg(p,.22,.065,.25,.085,.09,.30,C.red);scarf.rotation.x=.30;
-   for(const s of [-1,1]){const flap=egg(p,s*.15,.05,.30+s*.06,.095,.052,.34,C.red);flap.rotation.y=s*.29;flap.rotation.x=.20}
+   egg(p,0,.38*bird.neck,-.04,.225,.51*bird.neck,.235,bird.head,14).rotation.x=-.14;
+   egg(p,0,.12,.02,.267,.15,.27,bird.scarf);
+   const scarf=egg(p,.22,.065,.25,.085,.09,.30,bird.scarf);scarf.rotation.x=.30;
+   for(const s of [-1,1]){const flap=egg(p,s*.15,.05,.30+s*.06,.095,.052,.34,bird.scarf);flap.rotation.y=s*.29;flap.rotation.x=.20}
  });
- head.position.set(0,.86,-.12);
+ head.position.set(0,.86*bird.neck,-.12);
  solid(head,p=>{
-   egg(p,0,0,0,.36,.36,.40,C.light,16);beakPart(p,true);beakPart(p,false);
+   egg(p,0,0,0,.36,.36,.40,bird.head,16);
+   if(birdId==='pelican'){beakPart(p,true);beakPart(p,false)}else shortBeak(p,birdId);
    for(const s of [-1,1]){
+     if(bird.face)egg(p,s*.226,-.021,-.176,.149,.224,.217,bird.face,14);
      egg(p,s*.31,.035,-.16,.084,.102,.099,0xfffcdf);egg(p,s*.365,.043,-.187,.05,.063,.059,0x203c42);egg(p,s*.401,.069,-.198,.019,.022,.019,0xffffff);
-     rod(p,[s*.29,.13,-.22],[s*.34,-.12,.12],.023,C.teal)
+     rod(p,[s*.29,.13,-.22],[s*.34,-.12,.12],.023,bird.brim)
    }
-   const cap=mesh(p,G('helmet',()=>new T.SphereGeometry(1,18,7,0,TAU,0,1.51)),C.mint,0,.07,.02);cap.scale.set(.38,.325,.411);
-   egg(p,0,.13,-.27,.34,.05,.215,C.teal);
-   for(const x of [-.14,0,.14]){let y=.37-Math.abs(x)*.33;egg(p,x,y,.02,.025,.018,.15,C.teal)}
-   for(let i=0;i<8;i++){const a=-1.13+i*.30,b=a+.30;rod(p,[0,.071+.329*Math.cos(a),.02+.415*Math.sin(a)],[0,.071+.329*Math.cos(b),.02+.415*Math.sin(b)],.022,0xffd382,undefined,6)}
-   box(p,0,.17,.389,.19,.066,.023,0xffc266)
+   const cap=mesh(p,G('helmet',()=>new T.SphereGeometry(1,18,7,0,TAU,0,1.51)),bird.cap,0,.07,.02);cap.scale.set(.38,.325,.411);
+   egg(p,0,.13,-.27,.34,.05,.215,bird.brim);
+   for(const x of [-.14,0,.14]){let y=.37-Math.abs(x)*.33;egg(p,x,y,.02,.025,.018,.15,bird.brim)}
+   for(let i=0;i<8;i++){const a=-1.13+i*.30,b=a+.30;rod(p,[0,.071+.329*Math.cos(a),.02+.415*Math.sin(a)],[0,.071+.329*Math.cos(b),.02+.415*Math.sin(b)],.022,bird.trim,undefined,6)}
+   box(p,0,.17,.389,.19,.066,.023,bird.trim)
  });
  for(const side of [-1,1]){
-   const a=cyl(root,0,0,0,.058,.077,1,0xe69c38,7),b=cyl(root,0,0,0,.045,.052,1,0xffaf43,7);
-   const foot=solid(root,p=>{egg(p,0,0,-.03,.106,.046,.19,0xfbb141);for(const dx of [-.055,.055])egg(p,dx,-.004,-.15,.056,.034,.10,0xffc35a);box(p,0,-.058,-.06,.22,.047,.15,C.deep)});
-   legs.push({side,a,b,foot})
+   const a=cyl(root,0,0,0,.058,.077,1,bird.leg,7),b=cyl(root,0,0,0,.045,.052,1,bird.foot,7);
+   const foot=solid(root,p=>{egg(p,0,0,-.03,.106,.046,.19,bird.foot);for(const dx of [-.055,.055])egg(p,dx,-.004,-.15,.056,.034,.10,bird.foot);if(rideId==='bike')box(p,0,-.058,-.06,.22,.047,.15,C.deep)});
+   legs.push({side,a,b,foot});
+   const arm=cyl(root,0,0,0,.069,.096,1,bird.wing,8);
+   const tip=egg(root,0,0,0,.091,.080,.145,bird.feather[0],10);
+   arms.push({side,arm,tip});
  }
  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});
- return {root,body,neck,head,wheels,legs}
+ return {root,body,neck,head,wheels,legs,arms,ride,rideId,birdId}
 }
-const upVector=V(0,1,0),av=V(),bv=V(),diff=V();
+const upVector=V(0,1,0),diff=V();
 function joint(m,a,b){diff.subVectors(b,a);m.position.copy(a).lerp(b,.5);m.scale.y=diff.length();m.quaternion.setFromUnitVectors(upVector,diff.normalize())}
 function pose(r,t,duck,steer,boost,idle=false){
  const ped=t, bob=idle?Math.sin(t*.7)*.014:Math.sin(ped*2)*.013;
- r.body.position.set(0,1.37+bob-duck*.17,.05-duck*.19);r.body.rotation.x=-duck*.38-boost*.08;
+ r.body.position.set(0,r.ride.bodyY+bob-duck*.17,.05-duck*.19);r.body.rotation.x=-duck*.38-boost*.08;
  r.neck.rotation.x=-duck*1.04-boost*.09;r.head.rotation.x=duck*.57;
  r.head.rotation.y=idle?-.14+Math.sin(t*.45)*.11:steer*.075;
  r.root.rotation.z=-steer*.15;r.root.rotation.y=-steer*.12;
- for(const w of r.wheels)w.rotation.x=-ped*2.7;
+ for(const w of r.wheels)w.rotation.x=-ped/(.66*r.ride.radius);
  for(const l of r.legs){const phase=ped+(l.side<0?PI:0),x=l.side*.235;
-   const hip=V(x,1.46+bob-duck*.14,.15-duck*.12),knee=V(x*1.12,1.03+Math.cos(phase)*.11,-.18+Math.sin(phase)*.12);
-   const foot=V(x,.60+Math.cos(phase)*.21,-.09+Math.sin(phase)*.21);joint(l.a,hip,knee);joint(l.b,knee,foot);l.foot.position.copy(foot);l.foot.rotation.x=Math.sin(phase)*.14
+   const bike=r.rideId==='bike',board=r.rideId==='board';
+   const hip=V(x,r.ride.bodyY+.09+bob-duck*.14,.15-duck*.12);
+   const foot=bike?V(x,.60+Math.cos(phase)*.21,-.09+Math.sin(phase)*.21):V(x*(board?.67:.55),board?.375:.427,l.side*(board?.38:.29));
+   const knee=bike?V(x*1.12,1.03+Math.cos(phase)*.11,-.18+Math.sin(phase)*.12):V(x*1.23,(hip.y+foot.y)*.5,-.28+foot.z*.55);
+   joint(l.a,hip,knee);joint(l.b,knee,foot);l.foot.position.copy(foot);
+   l.foot.rotation.set(bike?Math.sin(phase)*.14:0,board?.82:0,0);
+ }
+ for(const a of r.arms){
+   const shoulder=V(a.side*.345,.31,.015).applyEuler(r.body.rotation).add(r.body.position);
+   const grip=r.rideId==='board'
+     ? V(a.side*.73,r.ride.bodyY+.32-duck*.32,.12+a.side*steer*.2)
+     : V(a.side*r.ride.grip,r.ride.gripY,r.ride.gripZ);
+   joint(a.arm,shoulder,grip);a.tip.position.copy(grip);
  }
 }
 const itemColors={magnet:0xff6682,shield:0x6ce8de,boost:0xffb63f,fish:0xffce57};
@@ -158,10 +227,90 @@ function itemModel(type){return solid(null,p=>{
  if(type==='boost'){prism(p,[[.12,.55],[-.33,-.05],[-.055,-.05],[-.14,-.50],[.38,.14],[.085,.14]],.19,0xffb22d)}
 })}
 
+const BIRDS = {
+  pelican: {body:0xfff0cf, head:0xfff9e2, wing:0xdedbbe, feather:[0xfff4d9,0xe8e3c8,0x789190], tail:0x415659,
+    cap:0x35b7a9, brim:0x176567, trim:0xffd382, scarf:0xe85847, leg:0xe69c38, foot:0xfbb141, neck:1, bodyWidth:1},
+  puffin: {body:0x283848, head:0x263340, breast:0xfff6de, face:0xfdf4df, wing:0x34495c, feather:[0x364b61,0x293d50,0x203343], tail:0x263540,
+    cap:0x657fc1, brim:0x3d518b, trim:0xffdb9a, scarf:0x58b8af, leg:0xe98232, foot:0xf99b3e, neck:.57, bodyWidth:1.07},
+  macaw: {body:0xe65b42, head:0xe84e40, face:0xffe7c7, wing:0xe9a93d, feather:[0xffc34e,0x58a5be,0x3661a3], tail:0x3c6eb3,
+    cap:0xf6bb4c, brim:0x9d5925, trim:0xffe8a4, scarf:0x4ba7c7, leg:0x8f839a, foot:0x9c91a4, neck:.67, bodyWidth:.92}
+};
+
+const RIDES = {
+  bike: {bodyY:1.37, radius:.50, grip:.44, gripY:1.29, gripZ:-.66},
+  scooter: {bodyY:1.27, radius:.25, grip:.39, gripY:1.51, gripZ:-.68},
+  board: {bodyY:1.18, radius:.135}
+};
+
+function shortBeak(p, birdId) {
+  const puffin=birdId==='puffin';
+  const outline=puffin
+    ? [[-.07,.12],[.12,.24],[.33,.15],[.49,-.025],[.30,-.17],[.04,-.17]]
+    : [[-.07,.14],[.14,.23],[.34,.12],[.42,-.03],[.35,-.22],[.22,-.16],[.14,-.08],[-.05,-.12]];
+  const beak=prism(p,outline,puffin?.29:.31,puffin?0xf28335:0x334452);
+  beak.rotation.y=Math.PI/2;beak.position.set(-.145,.02,-.31);
+  if(puffin){
+    const band=prism(p,[[0,.145],[.065,.17],[.13,-.14],[.065,-.15]],.301,0xf7c05e);
+    band.rotation.y=Math.PI/2;band.position.set(-.151,.02,-.34);
+    const edge=egg(p,0,-.05,-.40,.167,.044,.16,0xb95432);edge.rotation.x=.1;
+  }else{
+    egg(p,0,.095,-.43,.171,.134,.214,0xffcf91);
+    const tip=egg(p,0,-.073,-.616,.126,.14,.094,0x2b3749);tip.rotation.x=.25;
+  }
+}
+
+function makeSmallRide(chassis, rideId, wheels) {
+  const scooter=rideId==='scooter';
+  if(scooter){
+    solid(chassis,p=>{
+      egg(p,0,.295,.12,.29,.075,.92,0x52b9a5,16);
+      box(p,0,.366,.115,.405,.032,1.21,0x365c62);
+      rod(p,[0,.24,-.83],[0,1.51,-.68],.071,0x478f98);
+      rod(p,[-.35,1.51,-.68],[.35,1.51,-.68],.037,0xd7d7b2);
+      for(const side of [-1,1]) rod(p,[side*.28,1.51,-.68],[side*.47,1.51,-.68],.050,0x335062);
+      egg(p,0,.476,-.90,.14,.15,.115,0xffcd79);
+      egg(p,0,.397,.92,.16,.09,.11,0xe57564);
+      for(const side of [-1,1]) box(p,side*.255,.31,.14,.018,.032,1.15,0xffd78c);
+    });
+  }else{
+    solid(chassis,p=>{
+      const deck=egg(p,0,.235,0,.46,.075,.965,0xe4ad70,20);deck.rotation.y=.095;
+      egg(p,0,.270,0,.438,.060,.938,0x6850a0,20).rotation.y=.095;
+      for(const i of [-1,0,1])box(p,0,.328,i*.148,.61,.01,.049,0xe4cae7).rotation.y=.095;
+      for(const z of [-.60,.60]){
+        box(p,0,.161,z,.26,.14,.20,0x6e8796);
+        rod(p,[-.355,.138,z],[.355,.138,z],.032,0xa1b6bd);
+      }
+    });
+  }
+  const positions=scooter?[[0,-.83],[0,.81]]:[[-.314,-.60],[.314,-.60],[-.314,.60],[.314,.60]];
+  const radius=RIDES[rideId].radius;
+  for(const [x,z] of positions){
+    const w=group(chassis);
+    w.position.set(x,radius,z);
+    wheels.push(w);
+    solid(w,p=>{
+      cyl(p,0,0,0,radius,radius,scooter?.12:.108,scooter?0x324857:0xf6c584,16).rotation.z=Math.PI/2;
+      for(const side of [-1,1]){
+        cyl(p,side*.065,0,0,radius*.63,radius*.63,.021,scooter?0xd6cfa1:0x876abc,12).rotation.z=Math.PI/2;
+        egg(p,side*.078,radius*.38,0,.012,radius*.13,radius*.13,0xfaf3d6,8);
+      }
+    });
+  }
+}
+
 const LANE=2.75, CHUNK=24, SKY=0xf5d5a2;
-const CARGO={width:2.22,height:4.10,depth:1.72};
+const CRATE_STACK={width:2.24,height:3.75,depth:1.76};
 let renderer,scene,camera,rider,road=[],distant=[],boats=[],sea,shieldBubble,magFields=[],jets=[],windLines=[],visuals=new Map(),particles=[],pickupRings=[];
 const models={},keyLightTarget=V(),look=V(),screenNode=document.getElementById('stage');
+const riderModels = new Map();
+function chooseRider(birdId,rideId){
+ const key=birdId+'/'+rideId;
+ if(!riderModels.has(key))riderModels.set(key,makeRider(birdId,rideId));
+ if(rider)scene.remove(rider.root);
+ rider=riderModels.get(key);
+ scene.add(rider.root);
+}
 const rampSpec={rise:12,top:17,fall:12,height:2.85};
 const rampLength=rampSpec.rise+rampSpec.top+rampSpec.fall;
 function rampY(local){return local<0||local>rampLength?0:rampSpec.height*Math.min(1,local/rampSpec.rise,(rampLength-local)/rampSpec.fall)}
@@ -190,27 +339,33 @@ function gateModel(over){return solid(null,p=>{
    for(const x of [-.75,-.27,.21,.69]){const s=box(p,x,.54,.185,.17,.48,.035,0xffe9b0);s.rotation.z=-.54}
  }
 })}
-function cargoModel() {
+function crateStackModel() {
  return solid(null, p => {
-   const {width,height,depth} = CARGO;
-   const frame = 0x30485c, panel = 0x426a91;
-   box(p,0,height/2,0,width-.08,height-.20,depth-.06,panel);
-   for (const y of [.09,height-.09]) box(p,0,y,0,width,.18,depth,frame);
-   for (const x of [-width/2+.065,width/2-.065]) {
-     for (const z of [-depth/2+.065,depth/2-.065]) box(p,x,height/2,z,.13,height,.13,frame);
-     for (const z of [-.60,-.30,0,.30,.60]) box(p,x,height/2,z,.14,height-.36,.07,0x547da1);
-   }
-   for (const sign of [-1,1]) {
-     const face = sign*depth/2;
-     for (const x of [-.84,-.56,-.28,.28,.56,.84]) box(p,x,height/2,face,.065,height-.38,.045,0x5987a9);
-     box(p,0,height/2,face,.065,height-.32,.055,frame);
-     for (const x of [-.13,.13]) {
-       box(p,x,height/2,face+sign*.05,.029,height-.43,.026,0xa7bcc4);
-       box(p,x,height*.38,face+sign*.071,.14,.05,.034,0xb9c8cd);
+   const {width,height,depth}=CRATE_STACK;
+   const timber=[0xdb9b60,0xd49156,0xc8844e,0xe2a76c],frame=0x94603d,corner=0x47736a;
+   for(const x of [-.76,0,.76])box(p,x,.085,0,.20,.17,depth+.07,0x966643);
+   for(let tier=0;tier<2;tier++){
+     const g=group(p),h=height*.5-.10,w=tier?width*.84:width,d=tier?depth*.88:depth;
+     g.position.set(tier*.10,.16+h*tier,0);g.rotation.y=tier?-.10:0;
+     box(g,0,h*.5,0,w-.06,h-.04,d-.06,0xaa7048);
+     for(let i=0;i<4;i++){
+       const y=(i+.5)*h/4;
+       for(const sign of [-1,1]){
+         box(g,0,y,sign*d*.5,w-.12,h/4-.025,.045,timber[(i+tier)%4]);
+         box(g,sign*w*.5,y,0,.045,h/4-.025,d-.09,timber[(i+tier+1)%4]);
+       }
      }
-     box(p,-.49,height*.74,face+sign*.06,.53,.35,.045,0xf9c35e);
-     const mark = box(p,-.49,height*.74,face+sign*.089,.047,.21,.021,frame);mark.rotation.z=.55;
-     for (const x of [-.82,.82]) box(p,x,.27,face+sign*.031,.20,.08,.024,0xf3ae49);
+     for(const y of [.08,h-.08])box(g,0,y,0,w+.035,.14,d+.035,frame);
+     for(const x of [-w*.5+.055,w*.5-.055])for(const z of [-d*.5+.05,d*.5-.05]){
+       box(g,x,h*.5,z,.15,h,.14,frame);
+       for(const y of [.17,h-.17])box(g,x,y,z,.173,.14,.165,corner);
+     }
+     for(const sign of [-1,1]){
+       const face=sign*(d*.5+.040);
+       const brace=box(g,0,h*.5,face,.17,Math.hypot(w-.31,h-.32),.079,0xa76e46);
+       brace.rotation.z=sign*(tier?1:-1)*Math.atan2(w-.31,h-.32);
+       if(tier)box(g,-w*.22,h*.68,face+sign*.055,.37,.22,.022,0xedd397);
+     }
    }
  });
 }
@@ -276,7 +431,7 @@ function init3D(){
  scene=new T.Scene();scene.fog=new T.Fog(0xf0d7b0,32,116);camera=new T.PerspectiveCamera(49,2,.12,235);
  scene.add(new T.HemisphereLight(0xe5f7ff,0xc2c6b4,2.15));const sun=new T.DirectionalLight(0xffebc8,1.90);sun.position.set(-8,13,-5);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
  Object.assign(sun.shadow.camera,{left:-8,right:8,top:9,bottom:-9,near:.1,far:40});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0007;sun.shadow.normalBias=.035;
- skyDome();sea=seaMesh();rider=makeRider();scene.add(rider.root);
+ skyDome();sea=seaMesh();chooseRider(garageSelection.bird,garageSelection.ride);
  for(let i=0;i<8;i++){const v=roadTile(i);v.receiveShadow=true;road.push(v);scene.add(v);const a=makeVillage(i);distant.push(a);scene.add(a)}
  for(let i=0;i<7;i++){const g=group();sailboat(g,0,0,i%2?0xf6b269:0xf4e7c7);const b=bake(g);scene.add(b);boats.push(b)}
  const skyline=solid(scene,p=>{for(let i=0;i<24;i++){const a=i*TAU/24,rad=88+hash(i+6)*18;egg(p,Math.sin(a)*rad,-3.9,Math.cos(a)*rad,8+hash(i)*14,4+hash(i+11)*7,8+hash(i+7)*8, i%2?0x95aaa9:0x82a6ac,9)}});skyline.receiveShadow=false;
@@ -292,7 +447,7 @@ function init3D(){
      for(let i=0;i<3;i++){const a=i*TAU/3;const m=mesh(models[key],G('spark',()=>new T.OctahedronGeometry(.055)),glow,Math.sin(a)*.55,.02+i*.08,Math.cos(a)*.55)}
    }
  }
- models.gate=gateModel(true);models.bar=gateModel(false);models.ramp=makeRamp();models.cargo=cargoModel();
+ models.gate=gateModel(true);models.bar=gateModel(false);models.ramp=makeRamp();models.crates=crateStackModel();
  const shMat=new T.MeshBasicMaterial({color:0x61dfda,transparent:true,opacity:.17,depthWrite:false});shieldBubble=mesh(scene,new T.IcosahedronGeometry(1,2),shMat);shieldBubble.visible=false;
  const wire=new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(1,1),1),new T.LineBasicMaterial({color:0xa6fff5,transparent:true,opacity:.45}));shieldBubble.add(wire);
  for(let i=0;i<2;i++){const m=new T.Mesh(new T.TorusGeometry(1,.022,6,48,.79*TAU),new T.MeshBasicMaterial({color:i?0xffa6b8:0xfb5c94,transparent:true,opacity:.65}));scene.add(m);magFields.push(m);m.visible=false}
@@ -342,7 +497,7 @@ function paint3D(s,dt){
  rider.root.rotation.x=s.vy*.010;const visible=new Set();
  for(const o of s.objects){const z=p-o.at;if(z> (o.type==='ramp'?rampLength+7:9)||z< -104||o.used&&!o.fly)continue;visible.add(o);const m=objectMesh(o);
  m.position.set(o.lane*LANE,o.base,z);
- if(itemColors[o.type]){m.position.y+=o.type==='fish'?FISH_HEIGHTS[o.maneuver]:1.22;m.position.y+=Math.sin(t*3+o.at)*.10;m.rotation.y=o.type==='fish'?Math.sin(t*2+o.at)*.45:t*1.8+o.at*.13;m.rotation.z=Math.sin(t*2+o.at)*.09;
+ if(itemColors[o.type]){m.position.y+=o.type==='fish'?o.height:1.22;m.position.y+=Math.sin(t*3+o.at)*(o.maneuver==='jump'?.044:.10);m.rotation.y=o.type==='fish'?Math.sin(t*2+o.at)*.45:t*1.8+o.at*.13;m.rotation.z=Math.sin(t*2+o.at)*.09;
    if(o.fly){const f=clamp(o.fly.age/.38,0,1),ease=f*f*(3-2*f);m.position.set(mix(o.fly.x,s.x,ease),mix(o.fly.y,s.y+1.3,ease)+Math.sin(f*PI)*.82,mix(o.fly.z,0,ease));m.scale.setScalar(1-.43*f);m.rotation.y+=f*5}
  }
  }
@@ -358,7 +513,10 @@ const CRUISE_LIMIT = 35;
 const BOOST_LIMIT = 44;
 const SPEED_RAMP_START = 120;
 const SPEED_RAMP_END = 620;
-const FISH_HEIGHTS = {normal: .94, jump: 2.45, duck: 1.25};
+const JUMP_VELOCITY = 8;
+const GRAVITY = 18.6;
+const JUMP_APEX = JUMP_VELOCITY ** 2 / (2 * GRAVITY);
+const FISH_HEIGHTS = {normal: .94, jump: .94 + JUMP_APEX, duck: 1.25};
 
 function targetSpeed(distance, boosted) {
   const progress = Math.min(1, Math.max(0, (distance - SPEED_RAMP_START) / (SPEED_RAMP_END - SPEED_RAMP_START)));
@@ -393,8 +551,8 @@ function nextPower(course, at) {
   return course.powers.pop();
 }
 
-function thing(s, type, at, lane, base = 0, maneuver = 'normal') {
-  s.objects.push({type, at, lane, base, maneuver, used: false, fly: null});
+function thing(s, type, at, lane, base = 0, maneuver = 'normal', height = FISH_HEIGHTS[maneuver]) {
+  s.objects.push({type, at, lane, base, maneuver, height, used: false, fly: null});
 }
 
 function fishLine(s, at, lane, count, gap) {
@@ -404,8 +562,15 @@ function fishLine(s, at, lane, count, gap) {
 function addHazard(s, type, at, lane, withFish = true) {
   thing(s, type, at, lane);
   if (!withFish) return;
-  const maneuver = type === 'bar' ? 'jump' : 'duck';
-  for (const offset of [-1.85, 0, 1.85]) thing(s, 'fish', at + offset, lane, 0, maneuver);
+  if (type === 'bar') {
+    const speed = targetSpeed(at, false);
+    for (const time of [-.35, -.175, 0, .175, .35]) {
+      const height = FISH_HEIGHTS.jump - GRAVITY * time ** 2 / 2;
+      thing(s, 'fish', at + speed * time, lane, 0, 'jump', height);
+    }
+  } else {
+    for (const offset of [-1.85, 0, 1.85]) thing(s, 'fish', at + offset, lane, 0, 'duck');
+  }
 }
 
 function addCrossing(s, type, at, fishLane) {
@@ -425,7 +590,7 @@ function addSection(s) {
   const course = s.course;
   const random = course.random;
   if (!course.segments.length) {
-    const kinds = ['weave', 'ramp', 'fork', 'crossing', 'cargo'];
+    const kinds = ['weave', 'ramp', 'fork', 'crossing', 'crates'];
     if (course.nextAt >= 105) kinds.push('combo', 'mixed');
     course.segments = shuffleCourse(kinds, random);
   }
@@ -456,9 +621,9 @@ function addSection(s) {
     fishLine(s, start + 1, side, 3, 3);
     if (random() < .6) thing(s, nextPower(course, second - 4), second - 4, feature);
     end = second;
-  } else if (kind === 'cargo') {
-    thing(s, 'cargo', start, feature);
-    thing(s, 'cargo', start, side);
+  } else if (kind === 'crates') {
+    thing(s, 'crates', start, feature);
+    thing(s, 'crates', start, side);
     fishLine(s, start - 7, open, 5, 3.5);
   } else if (kind === 'crossing') {
     addCrossing(s, hazard(), start, feature);
@@ -493,6 +658,21 @@ function icon(name){const fill=['play','bolt'].includes(name)?'currentColor':'no
 document.querySelectorAll('[data-i]').forEach(i=>i.innerHTML=icon(i.dataset.i));
 function getPref(k,d){try{return localStorage.getItem('pelican-pier-v1-'+k)??d}catch{return d}}
 function setPref(k,v){try{localStorage.setItem('pelican-pier-v1-'+k,String(v))}catch{}}
+const garageButtons=[...document.querySelectorAll('.choices button')];
+const garageSelection={bird:getPref('bird','pelican'),ride:getPref('ride','bike')};
+if(!Object.hasOwn(BIRDS,garageSelection.bird))garageSelection.bird='pelican';
+if(!Object.hasOwn(RIDES,garageSelection.ride))garageSelection.ride='bike';
+function updateGarage(){
+ for(const button of garageButtons)button.setAttribute('aria-pressed',String(garageSelection[button.parentElement.dataset.choice]===button.dataset.value));
+}
+for(const button of garageButtons)button.onclick=()=>{
+ if(!ready||state.mode!=='title')return;
+ const option=button.parentElement.dataset.choice;
+ garageSelection[option]=button.dataset.value;
+ setPref(option,button.dataset.value);
+ chooseRider(garageSelection.bird,garageSelection.ride);
+ updateGarage();
+};
 let best=Math.max(0,Number(getPref('best',0))||0),audioOn=getPref('sound','on')!=='off',ac=null;
 function chime(kind){if(!audioOn)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!ac)ac=new A();if(ac.state==='suspended')ac.resume().catch(()=>{});
  const tunes={start:[330,440,660],fish:[840,1120],jump:[250,420],down:[290,165],magnet:[445,570,720,910],shield:[490,735,980],boost:[260,390,580,880],break:[710,420,210],hit:[145,88]};
@@ -503,6 +683,7 @@ const powerMeta={magnet:{name:'吸鱼磁铁',icon:'magnet',css:'mag',time:10},sh
 function newRun(seed = crypto.getRandomValues(new Uint32Array(1))[0]){return {mode:'title',dist:0,fish:0,x:0,y:0,vy:0,lane:0,ground:true,deck:null,crouch:0,duckTime:0,heldDown:false,steer:0,phase:0,t:0,speed:START_SPEED,camY:0,camX:0,power:{magnet:0,shield:0,boost:0},grace:0,objects:[],course:createCourse(seed),notice:0,recBefore:best,cause:'',lastHud:'',inputBuffer:0}}
 let state=newRun(),previous=0,ready=false,pointer=null;
 function modeUI(next){const s=state;s.mode=next;s.heldDown=false;pointer=null;
+ screenNode.classList.toggle('home-stage',next==='title');
  $('intro').hidden=next!=='title';$('hud').hidden=next==='title';$('touch').hidden=next!=='play';$('pause').hidden=next!=='play';$('overlay').hidden=next!=='pause'&&next!=='over';$('effects').hidden=next==='title';$('pickup').hidden=next!=='play'||s.notice<=0;$('speedfx').classList.toggle('on',next==='play'&&s.power.boost>0);
  if(next==='over'||next==='pause'){const paused=next==='pause';$('modalTitle').textContent=paused?'骑行暂停':Math.floor(s.dist)>s.recBefore?'刷新最佳距离！':'骑行结束';$('modalText').textContent=(paused?'':s.cause+'\n')+'骑行 '+Math.floor(s.dist)+' 米  ·  小鱼 '+s.fish+' 条';$('primary').textContent=paused?'继续骑行':'再骑一次';$('primary').focus({preventScroll:true})}
  else if(next==='play')screenNode.focus({preventScroll:true});else $('start').focus({preventScroll:true});
@@ -516,15 +697,15 @@ function act(cmd,hold=false){const s=state;if(s.mode!=='play')return;
    const edge=s.objects.find(o=>o.type==='ramp'&&o.lane===target&&o!==s.deck&&rampY(s.dist+s.speed*.08-o.at)>s.y+.28);
    if(!edge)s.lane=target
  }
- if(cmd==='jump'){if(s.ground){s.ground=false;s.vy=8.0;s.deck=null;s.duckTime=0;s.heldDown=false;chime('jump')}else if(s.vy<0)s.inputBuffer=.13}
+ if(cmd==='jump'){if(s.ground){s.ground=false;s.vy=JUMP_VELOCITY;s.deck=null;s.duckTime=0;s.heldDown=false;chime('jump')}else if(s.vy<0)s.inputBuffer=.13}
  if(cmd==='down'){if(!s.heldDown&&s.duckTime<.2)chime('down');s.duckTime=1.05;s.heldDown=hold;if(!s.ground)s.vy=Math.min(-10,s.vy)}
 }
 function displayNotice(s,msg){s.notice=1.2;$('pickup').textContent=msg;$('pickup').hidden=false;$('announce').textContent=msg}
 function powerUp(s,type){s.power[type]=powerMeta[type].time;burst(s.x,s.y+1.10,0,type,19);chime(type);displayNotice(s,powerMeta[type].name)}
 function obstacleHit(s,o){
- if(o.type!=='cargo'&&(s.grace>0||s.power.boost>0)){o.used=true;burst(o.lane*LANE,o.base+1,0,'boost',7);return}
+ if(o.type!=='crates'&&(s.grace>0||s.power.boost>0)){o.used=true;burst(o.lane*LANE,o.base+1,0,'boost',7);return}
  if(s.power.shield>0){s.power.shield=0;s.grace=1.05;o.used=true;burst(s.x,s.y+1.4,0,'shield',30);chime('break');displayNotice(s,'护盾挡住了撞击');return}
- s.cause={gate:'撞到横杆',bar:'撞到矮栏',cargo:'撞到货柜'}[o.type];best=Math.max(best,Math.floor(s.dist));setPref('best',best);chime('hit');modeUI('over');hud()
+ s.cause={gate:'撞到横杆',bar:'撞到矮栏',crates:'撞到木箱'}[o.type];best=Math.max(best,Math.floor(s.dist));setPref('best',best);chime('hit');modeUI('over');hud()
 }
 function vertical(s,dt,oldY){
  let floor=0,surface=null;
@@ -534,7 +715,7 @@ function vertical(s,dt,oldY){
    if(o===s.deck||oldY>=h-.13){if(h>=floor){floor=h;surface=o}}
  }
  if(s.ground&&s.y-floor>.17){s.ground=false;s.vy=Math.min(0,s.vy);s.deck=null}
- if(!s.ground){s.vy-=18.6*dt;s.y+=s.vy*dt}
+ if(!s.ground){s.vy-=GRAVITY*dt;s.y+=s.vy*dt}
  if(s.ground||(s.vy<=0&&s.y<=floor+.012)){s.y=floor;s.vy=0;s.ground=true;s.deck=surface;
    if(s.inputBuffer>0){s.inputBuffer=0;act('jump')}
  }
@@ -552,14 +733,14 @@ function collectFish(s, fish, dx, dy, dz, dt) {
   }
   if (fish.used) return;
 
-  const height = FISH_HEIGHTS[fish.maneuver];
+  const height = fish.height;
   if (fish.maneuver === 'normal' && s.power.magnet > 0 && dz < 8.3 && dz > -2 && Math.hypot(dx, dy * .9, dz * .55) < 5.6) {
     fish.used = true;
     fish.fly = {age: 0, x: fish.lane * LANE, y: fish.base + height, z: -dz};
     return;
   }
   if (Math.abs(dx) > .86 || Math.abs(dz) > 1.15) return;
-  if (fish.maneuver === 'jump' && (s.ground || -dy < .94)) return;
+  if (fish.maneuver === 'jump' && (s.ground || Math.abs(-dy + FISH_HEIGHTS.normal - height) > .68)) return;
   if (fish.maneuver === 'duck' && (s.crouch < .86 || Math.abs(dy) > .24)) return;
   if (fish.maneuver === 'normal' && Math.abs(dy) > 1.16) return;
 
@@ -574,8 +755,8 @@ function sweep(s,dt){
    const dz=o.at-s.dist,dx=o.lane*LANE-s.x,dy=o.base-s.y;
    if(o.type==='fish'){collectFish(s,o,dx,dy,dz,dt);continue}
    if(o.used||o.type==='ramp')continue;
-   if(o.type==='cargo'){
-     if(Math.abs(dz)<=CARGO.depth/2+.60&&Math.abs(dx)<=CARGO.width/2+.25){
+   if(o.type==='crates'){
+     if(Math.abs(dz)<=CRATE_STACK.depth/2+.60&&Math.abs(dx)<=CRATE_STACK.width/2+.25){
        obstacleHit(s,o);
        if(s.mode==='over')return;
      }
@@ -626,5 +807,5 @@ canvas.addEventListener('pointercancel',()=>pointer=null);
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
 function backgroundPause(){pointer=null;if(state.mode==='play')pause();previous=0}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)backgroundPause()});window.addEventListener('blur',backgroundPause);
-audioUI();hud();try{init3D();ready=true;requestAnimationFrame(frame)}catch(err){$('unavailable').hidden=false;console.error(err)}
+audioUI();hud();updateGarage();try{init3D();ready=true;requestAnimationFrame(frame)}catch(err){$('unavailable').hidden=false;console.error(err)}
 </script></body></html>
