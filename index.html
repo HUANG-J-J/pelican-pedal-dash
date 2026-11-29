@@ -314,7 +314,7 @@ function pose(r,t,duck,steer,boost,idle=false){
  r.head.rotation.y=idle?-.13+Math.sin(t*.95)*.16:steer*.075;
  r.root.rotation.z=-steer*.15;r.root.rotation.y=-steer*.12;
  for(const w of r.wheels)w.rotation.x=-ped/(.66*r.ride.radius);
- for(const l of r.legs){const phase=ped+(l.side<0?PI:0),x=l.side*.235;
+ for(const l of r.legs){const phase=-ped+(l.side<0?PI:0),x=l.side*.235;
    const bike=r.rideId==='bike',board=r.rideId==='board';
    const hip=V(x,r.ride.bodyY+.09+bob-duck*.14,.15-duck*.12);
    const foot=bike?V(x,.60+Math.cos(phase)*.21,-.09+Math.sin(phase)*.21):V(x*(board?.67:.55),board?.375:.427,l.side*(board?.38:.29));
@@ -685,7 +685,7 @@ function paint3D(s,dt){
  else{
    const goalFov=portrait?(boost?67:61):(boost?67:57);
    camera.fov+=(goalFov-camera.fov)*(1-Math.exp(-dt*6));
-   const offset=portrait?.46:1.02;
+   const offset=portrait?2.00:2.65;
    const shock=s.crash?Math.sin(s.crash.age*64)*Math.max(0,1-s.crash.age/.30):0;
    camera.position.set(s.camX+offset+shock*.145,s.camY+(portrait?4.96:4.60)+shock*.050,portrait?8.05:6.60);
    look.set(s.camX*.64-offset*.68,s.camY+.80,portrait?-7.7:-6.6);
