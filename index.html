@@ -697,8 +697,8 @@ function paint3D(s,dt){
 const START_SPEED = 12.5;
 const MID_COURSE_SPEED = 35;
 const MID_COURSE_BOOST = 44;
-const CRUISE_LIMIT = 58;
-const BOOST_LIMIT = 68;
+const LATE_CRUISE_SPEED = 58;
+const LATE_BOOST_SPEED = 68;
 const SPEED_RAMP_START = 120;
 const SPEED_RAMP_END = 1620;
 const LATE_RAMP_END = 4200;
@@ -721,9 +721,11 @@ function lateCourseProgress(distance) {
 function targetSpeed(distance, boosted) {
   const opening = rampProgress(distance, SPEED_RAMP_START, SPEED_RAMP_END);
   const late = lateCourseProgress(distance);
-  const cruise = START_SPEED + (MID_COURSE_SPEED - START_SPEED) * opening + (CRUISE_LIMIT - MID_COURSE_SPEED) * late;
-  const boostCap = MID_COURSE_BOOST + (BOOST_LIMIT - MID_COURSE_BOOST) * late;
-  return boosted ? Math.min(boostCap, cruise * 1.67) : cruise;
+  const cruise = START_SPEED + (MID_COURSE_SPEED - START_SPEED) * opening + (LATE_CRUISE_SPEED - MID_COURSE_SPEED) * late;
+  const boost = MID_COURSE_BOOST + (LATE_BOOST_SPEED - MID_COURSE_BOOST) * late;
+  const beyond = Math.max(0, distance - LATE_RAMP_END) / 1700;
+  const extraSpeed = 16 * Math.log1p(beyond ** 2);
+  return (boosted ? Math.min(boost, cruise * 1.67) : cruise) + extraSpeed;
 }
 
 function createCourse(seed) {
@@ -1093,7 +1095,15 @@ function hud(){const s=state;const active=Object.keys(powerMeta).filter(k=>s.pow
 }
 function frame(now){const dt=previous?Math.min(.09,Math.max(0,(now-previous)/1000)):0;previous=now;
  const animating=state.mode==='play'||state.mode==='title'||state.mode==='crash';
- if(state.mode==='play'){let left=dt;while(left>1e-6&&state.mode==='play'){const h=Math.min(left,1/90);step(h);left-=h}}
+ if(state.mode==='play'){
+   let left=dt;
+   while(left>1e-6&&state.mode==='play'){
+     // Sample collisions closely enough to catch thin obstacles at any riding speed.
+     const h=Math.min(left,1/90,1.5/state.speed);
+     step(h);
+     left-=h;
+   }
+ }
  else if(state.mode==='title')state.t+=dt;
  else if(state.mode==='crash'){
    state.t+=dt;
