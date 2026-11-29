@@ -685,7 +685,7 @@ function paint3D(s,dt){
  else{
    const goalFov=portrait?(boost?67:61):(boost?67:57);
    camera.fov+=(goalFov-camera.fov)*(1-Math.exp(-dt*6));
-   const offset=portrait?2.00:2.65;
+   const offset=portrait?.46:1.02;
    const shock=s.crash?Math.sin(s.crash.age*64)*Math.max(0,1-s.crash.age/.30):0;
    camera.position.set(s.camX+offset+shock*.145,s.camY+(portrait?4.96:4.60)+shock*.050,portrait?8.05:6.60);
    look.set(s.camX*.64-offset*.68,s.camY+.80,portrait?-7.7:-6.6);
