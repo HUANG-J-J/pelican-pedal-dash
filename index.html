@@ -9,9 +9,10 @@
 .social-link{
   position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 10px;
   border:1px solid #e6f4dd66;border-radius:9px;background:#173f46ed;color:#fff0cc;
-  font-size:12px;font-weight:750;text-underline-offset:.24em;pointer-events:auto
+  font-size:12px;font-weight:750;text-decoration:none;pointer-events:auto
 }
 .social-mark{font:16px/1 "Cambria Math","Segoe UI Symbol",serif}
+.social-handle{text-decoration:underline;text-underline-offset:.24em}
 .social-link:hover{background:#23545a;color:#fff}
 .social-link:focus-visible{outline:2px solid #ffb557;outline-offset:3px}
 .garage{display:grid;gap:13px;margin:13px 0 22px;pointer-events:auto}
@@ -84,7 +85,7 @@
   </div>
   <button class="primary" id="start"><i data-i="play"></i>开始跑酷</button>
   <a class="social-link" href="https://x.com/JJBondBuilds" target="_blank" rel="noopener noreferrer" aria-label="X 上的 @JJBondBuilds">
-    <span class="social-mark" aria-hidden="true">𝕏</span> @JJBondBuilds
+    <span class="social-mark" aria-hidden="true">𝕏</span><span class="social-handle">@JJBondBuilds</span>
   </a>
 </div>
 <div class="hud" hidden id="hud"><div class="readout"><i data-i="route"></i><strong id="distance">0</strong><small>m</small></div><div class="readout gold"><i data-i="fish"></i><strong id="fish">0</strong></div><div id="heightChip" hidden>高架</div></div><button id="pause" hidden class="pause" aria-label="暂停"><i data-i="pause"></i></button><div id="effects" class="effects"></div><div id="pickup" class="pickup" hidden></div><div class="speedfx" id="speedfx"></div>
