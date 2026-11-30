@@ -6,6 +6,12 @@
 .controls-help summary{width:max-content;cursor:pointer;font-size:13px;font-weight:700}.controls-help[open] summary{margin-bottom:9px}
 
 .intro .wordmark{margin-top:0}
+.intro h1 .title-main{color:inherit}
+.toolbar .language-toggle{width:42px;font-size:12px;font-weight:800;white-space:nowrap}
+html[lang="en"] .intro .wordmark{display:none}
+html[lang="en"] .intro h1{font-size:clamp(46px,6.6vw,98px);line-height:.96;letter-spacing:-.075em}
+html[lang="en"] .intro h1 span{display:block}
+html[lang="en"] .pickup{max-width:calc(100% - 28px);width:max-content;white-space:normal;text-align:center}
 .social-link{
   position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 10px;
   border:1px solid #e6f4dd66;border-radius:9px;background:#173f46ed;color:#fff0cc;
@@ -39,8 +45,13 @@
 .rescue small{display:block;margin-top:5px;color:#64776c;font-size:11px}
 @media(max-width:650px) and (orientation:portrait){
   .stage.home-stage{min-height:510px;aspect-ratio:.67}
+  .brand,.brand>div{min-width:0}
+  .brand{margin-right:5px}
+  .brandmark,.toolbar{flex:none}
+  .brand strong,.brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .intro{padding:19px 18px;background:linear-gradient(180deg,#133c48f2 0%,#154450db 22%,#16454c71 43%,transparent 62%)}
   .intro h1{margin-bottom:4px}
+  html[lang="en"] .intro h1{font-size:clamp(36px,10.9vw,64px)}
   .garage{gap:7px;margin:5px 0 12px}
   .garage legend{display:inline-block;float:left;line-height:30px;margin:0 8px 0 0;font-size:11px}
   .choices{gap:4px}
@@ -54,44 +65,70 @@
   .record{white-space:nowrap}
 }
 @media(max-width:370px) and (orientation:portrait){
-  .brand{gap:6px}
-  .brandmark{width:30px;height:30px;font-size:30px}
-  .brand strong{font-size:15px;letter-spacing:.04em;white-space:nowrap}
+  .brandmark{display:none}
+  .brand strong{font-size:15px;letter-spacing:.04em}
   .brand small{display:none}
+  .toolbar{gap:4px}
+  .toolbar .ico{width:29px}
+  .toolbar .language-toggle{width:34px}
 }
 @media(max-height:520px) and (orientation:landscape){
   .stage.home-stage{min-height:300px}
+  html[lang="en"] .intro h1{font-size:clamp(34px,10vh,58px)}
   .garage{gap:7px;margin:4px 0 9px}
   .garage legend{margin-bottom:4px;font-size:10px}
   .choices button{min-height:26px;padding:2px 8px;font-size:11px}
 }
 </style><script src="https://cdn.counter.dev/script.js" data-id="217c1f2b-6244-4db8-b13c-4d11ef6f4a00" data-utcoffset="8"></script></head>
-<body><main class="shell"><header><div class="brand"><em class="brandmark">≈</em><div><strong>海风街机</strong><small>SEABREEZE ARCADE</small></div></div><div class="toolbar"><span class="record">最佳距离 <b id="best">0</b> m</span><span class="wallet" title="鱼币余额，可在结算时续骑"><i data-i="fish"></i><span class="wallet-label">鱼币</span><b id="wallet">0</b></span><button class="ico" id="audio" aria-label="音效" title="音效 (M)"><i data-i="audio"></i></button><button class="ico" id="full" aria-label="全屏" title="全屏 (F)"><i data-i="full"></i></button></div></header>
-<section class="stage home-stage" id="stage" tabindex="-1" aria-label="鹈鹕飞骑 3D 游戏"><canvas id="world" aria-label="海港三车道与骑手预览"></canvas>
+<body><main class="shell">
+<header>
+  <div class="brand"><em class="brandmark">≈</em><div><strong data-i18n="brand">海风街机</strong><small data-i18n="brandSub">SEABREEZE ARCADE</small></div></div>
+  <div class="toolbar">
+    <span class="record"><span data-i18n="best">最佳距离</span><b id="best">0</b> m</span>
+    <span class="wallet" title="鱼币余额，可在结算时续骑" data-i18n-title="walletHint"><i data-i="fish"></i><span class="wallet-label" data-i18n="coins">鱼币</span><b id="wallet">0</b></span>
+    <button type="button" class="ico language-toggle" id="language" aria-label="Switch to English" title="Switch to English" data-i18n="switchLabel" data-i18n-label="switchHint" data-i18n-title="switchHint">EN</button>
+    <button class="ico" id="audio" aria-label="音效" title="音效 (M)" data-i18n-label="sound" data-i18n-title="soundHint"><i data-i="audio"></i></button>
+    <button class="ico" id="full" aria-label="全屏" title="全屏 (F)" data-i18n-label="fullscreen" data-i18n-title="fullscreenHint"><i data-i="full"></i></button>
+  </div>
+</header>
+<section class="stage home-stage" id="stage" tabindex="-1" aria-label="鹈鹕飞骑 3D 游戏" data-i18n-label="game"><canvas id="world" aria-label="海港三车道与骑手预览" data-i18n-label="canvas"></canvas>
 <div id="intro" class="intro">
   <div class="wordmark">PELICAN PEDAL DASH</div>
-  <h1>鹈鹕<span>飞骑</span></h1>
-  <div class="garage" aria-label="车库">
-    <fieldset><legend>骑手</legend><div class="choices" data-choice="bird">
-      <button type="button" data-value="pelican" style="--swatch:#fff1cb">鹈鹕</button>
-      <button type="button" data-value="puffin" style="--swatch:#7789aa">海鹦</button>
-      <button type="button" data-value="macaw" style="--swatch:#ff765b">金刚鹦鹉</button>
+  <h1><span class="title-main" data-i18n="titleBird">鹈鹕</span><span data-i18n="titleRide">飞骑</span></h1>
+  <div class="garage" aria-label="车库" data-i18n-label="garage">
+    <fieldset><legend data-i18n="rider">骑手</legend><div class="choices" data-choice="bird">
+      <button type="button" data-value="pelican" data-i18n="pelican" style="--swatch:#fff1cb">鹈鹕</button>
+      <button type="button" data-value="puffin" data-i18n="puffin" style="--swatch:#7789aa">海鹦</button>
+      <button type="button" data-value="macaw" data-i18n="macaw" style="--swatch:#ff765b">金刚鹦鹉</button>
     </div></fieldset>
-    <fieldset><legend>骑具</legend><div class="choices" data-choice="ride">
-      <button type="button" data-value="bike" style="--swatch:#ff9d6c">自行车</button>
-      <button type="button" data-value="scooter" style="--swatch:#79dfc5">滑板车</button>
-      <button type="button" data-value="board" style="--swatch:#bfa5ff">滑板</button>
+    <fieldset><legend data-i18n="ride">骑具</legend><div class="choices" data-choice="ride">
+      <button type="button" data-value="bike" data-i18n="bike" style="--swatch:#ff9d6c">自行车</button>
+      <button type="button" data-value="scooter" data-i18n="scooter" style="--swatch:#79dfc5">滑板车</button>
+      <button type="button" data-value="board" data-i18n="board" style="--swatch:#bfa5ff">滑板</button>
     </div></fieldset>
   </div>
-  <button class="primary" id="start"><i data-i="play"></i>开始跑酷</button>
-  <a class="social-link" href="https://x.com/JJBondBuilds" target="_blank" rel="noopener noreferrer" aria-label="X 上的 @JJBondBuilds">
+  <button class="primary" id="start"><i data-i="play"></i><span data-i18n="start">开始跑酷</span></button>
+  <a class="social-link" href="https://x.com/JJBondBuilds" target="_blank" rel="noopener noreferrer" aria-label="X 上的 @JJBondBuilds" data-i18n-label="social">
     <span class="social-mark" aria-hidden="true">𝕏</span><span class="social-handle">@JJBondBuilds</span>
   </a>
 </div>
-<div class="hud" hidden id="hud"><div class="readout"><i data-i="route"></i><strong id="distance">0</strong><small>m</small></div><div class="readout gold"><i data-i="fish"></i><strong id="fish">0</strong></div><div id="heightChip" hidden>高架</div></div><button id="pause" hidden class="pause" aria-label="暂停"><i data-i="pause"></i></button><div id="effects" class="effects"></div><div id="pickup" class="pickup" hidden></div><div class="speedfx" id="speedfx"></div>
-<div class="shade" id="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><i data-i="flag"></i><h2 id="modalTitle"></h2><p id="modalText"></p><button class="primary" id="primary"></button><div class="rescue" id="rescue" hidden><button class="rescue-button" id="revive" aria-describedby="rescueBalance"><i data-i="fish"></i>续骑一次 · <span id="reviveCost"></span> 鱼币</button><small id="rescueBalance"></small></div><button class="secondary" id="home">返回主页</button></section></div><div class="shade" id="unavailable" hidden><section class="dialog"><h2>无法开启 3D 画面</h2><p>请启用浏览器的图形加速，再重新加载游戏。</p></section></div></section>
-<div id="touch" hidden class="touch"><button data-act="left" aria-label="左移">←</button><button data-act="down">↓ 下蹲</button><button data-act="jump">↑ 跳跃</button><button data-act="right" aria-label="右移">→</button></div>
-<section class="guide"><details class="controls-help"><summary>操作</summary><div class="keys"><span><kbd>←</kbd><kbd>→</kbd> 变道</span><span><kbd>↑</kbd> 跳跃</span><span><kbd>↓</kbd> 下蹲</span><span><kbd>P</kbd> 暂停</span></div><div class="mobile-keys">左右滑变道 · 上滑跳跃 · 下滑下蹲</div></details><div class="loot"><h2>赛道道具</h2><span><i class="mag" data-i="magnet"></i>磁铁</span><span><i class="sh" data-i="shield"></i>护盾</span><span><i class="bo" data-i="bolt"></i>冲刺</span></div></section><div role="status" aria-live="polite" id="announce" class="sr"></div></main><script>/* The MIT License
+<div class="hud" hidden id="hud"><div class="readout"><i data-i="route"></i><strong id="distance">0</strong><small>m</small></div><div class="readout gold"><i data-i="fish"></i><strong id="fish">0</strong></div><div id="heightChip" hidden data-i18n="deck">高架</div></div>
+<button id="pause" hidden class="pause" aria-label="暂停" data-i18n-label="pause"><i data-i="pause"></i></button><div id="effects" class="effects"></div><div id="pickup" class="pickup" hidden></div><div class="speedfx" id="speedfx"></div>
+<div class="shade" id="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <i data-i="flag"></i><h2 id="modalTitle"></h2><p id="modalText"></p><button class="primary" id="primary"></button>
+  <div class="rescue" id="rescue" hidden><button class="rescue-button" id="revive" aria-describedby="rescueBalance"><i data-i="fish"></i><span data-i18n="continueOnce">续骑一次</span> · <span id="reviveCost"></span><span data-i18n="coins">鱼币</span></button><small id="rescueBalance"></small></div>
+  <button class="secondary" id="home" data-i18n="home">返回主页</button>
+</section></div>
+<div class="shade" id="unavailable" hidden><section class="dialog"><h2 data-i18n="graphicsError">无法开启 3D 画面</h2><p data-i18n="graphicsFix">请启用浏览器的图形加速，再重新加载游戏。</p></section></div></section>
+<div id="touch" hidden class="touch">
+  <button data-act="left" aria-label="左移" data-i18n-label="left">←</button><button data-act="down">↓ <span data-i18n="duck">下蹲</span></button><button data-act="jump">↑ <span data-i18n="jump">跳跃</span></button><button data-act="right" aria-label="右移" data-i18n-label="right">→</button>
+</div>
+<section class="guide">
+  <details class="controls-help"><summary data-i18n="controls">操作</summary><div class="keys">
+    <span><kbd>←</kbd><kbd>→</kbd><span data-i18n="changeLane">变道</span></span><span><kbd>↑</kbd><span data-i18n="jump">跳跃</span></span><span><kbd>↓</kbd><span data-i18n="duck">下蹲</span></span><span><kbd>P</kbd><span data-i18n="pause">暂停</span></span>
+  </div><div class="mobile-keys" data-i18n="swipe">左右滑变道 · 上滑跳跃 · 下滑下蹲</div></details>
+  <div class="loot"><h2 data-i18n="powerUps">赛道道具</h2><span><i class="mag" data-i="magnet"></i><span data-i18n="magnetShort">磁铁</span></span><span><i class="sh" data-i="shield"></i><span data-i18n="shieldShort">护盾</span></span><span><i class="bo" data-i="bolt"></i><span data-i18n="boostShort">冲刺</span></span></div>
+</section><div role="status" aria-live="polite" id="announce" class="sr"></div></main><script>/* The MIT License
 
 Copyright © 2010-2023 three.js authors
 
@@ -1044,14 +1081,68 @@ function extend(s) {
   while (s.course.nextAt <= s.dist + 140) addSection(s);
 }
 
+const COPY = {
+  'zh-CN': {
+    pageTitle: '鹈鹕飞骑 3D · 海风街机',
+    pageDescription: '在立体海港跳过矮栏、伏低钻过横杆、骑上栈桥，收集三种道具。',
+    brand: '海风街机', brandSub: 'SEABREEZE ARCADE', best: '最佳距离',
+    coins: '鱼币', walletHint: '鱼币余额，可在结算时续骑',
+    sound: '音效', soundHint: '音效 (M)', fullscreen: '全屏', fullscreenHint: '全屏 (F)',
+    switchLabel: 'EN', switchHint: 'Switch to English',
+    game: '鹈鹕飞骑 3D 游戏', canvas: '海港三车道与骑手预览',
+    titleBird: '鹈鹕', titleRide: '飞骑', garage: '车库', rider: '骑手', ride: '骑具',
+    pelican: '鹈鹕', puffin: '海鹦', macaw: '金刚鹦鹉',
+    bike: '自行车', scooter: '滑板车', board: '滑板',
+    start: '开始跑酷', social: 'X 上的 @JJBondBuilds', deck: '高架', pause: '暂停',
+    continueOnce: '续骑一次', home: '返回主页', balance: amount => `余额 ${amount} 鱼币`,
+    graphicsError: '无法开启 3D 画面', graphicsFix: '请启用浏览器的图形加速，再重新加载游戏。',
+    left: '左移', right: '右移', duck: '下蹲', jump: '跳跃',
+    controls: '操作', changeLane: '变道', swipe: '左右滑变道 · 上滑跳跃 · 下滑下蹲',
+    powerUps: '赛道道具', magnetShort: '磁铁', shieldShort: '护盾', boostShort: '冲刺',
+    magnet: '吸鱼磁铁', shield: '潮汐护盾', boost: '疾风冲刺',
+    paused: '骑行暂停', record: '刷新最佳距离！', over: '骑行结束',
+    resume: '继续骑行', retry: '再骑一次', summary: (distance, fish) => `骑行 ${distance} 米  ·  小鱼 ${fish} 条`,
+    revived: '续骑成功', shieldGap: '护盾托过断桥', shieldHit: '护盾挡住了撞击',
+    hitGate: '撞到横杆', hitBar: '撞到矮栏', hitCrates: '撞到木箱', hitNet: '撞上拦网', hitGap: '从断桥落水'
+  },
+  en: {
+    pageTitle: 'Pelican Pedal Dash 3D · Seabreeze Arcade',
+    pageDescription: 'Ride through a 3D harbor, jump barriers, duck under gates, and collect power-ups.',
+    brand: 'Seabreeze', brandSub: 'ARCADE', best: 'Best',
+    coins: 'Fish coins', walletHint: 'Fish coin balance. Spend coins to continue after a crash.',
+    sound: 'Sound', soundHint: 'Sound (M)', fullscreen: 'Fullscreen', fullscreenHint: 'Fullscreen (F)',
+    switchLabel: '中文', switchHint: '切换到中文',
+    game: 'Pelican Pedal Dash 3D game', canvas: 'Three-lane harbor course and rider preview',
+    titleBird: 'Pelican', titleRide: 'Pedal Dash', garage: 'Garage', rider: 'Rider', ride: 'Ride',
+    pelican: 'Pelican', puffin: 'Puffin', macaw: 'Macaw',
+    bike: 'Bike', scooter: 'Scooter', board: 'Skateboard',
+    start: 'Start riding', social: '@JJBondBuilds on X', deck: 'Elevated', pause: 'Pause',
+    continueOnce: 'Continue once', home: 'Back to home', balance: amount => `Balance: ${amount} fish coins`,
+    graphicsError: '3D graphics unavailable', graphicsFix: 'Enable graphics acceleration in your browser, then reload the game.',
+    left: 'Move left', right: 'Move right', duck: 'Duck', jump: 'Jump',
+    controls: 'Controls', changeLane: 'Change lanes', swipe: 'Swipe left or right to steer, up to jump, and down to duck.',
+    powerUps: 'Power-ups', magnetShort: 'Magnet', shieldShort: 'Shield', boostShort: 'Boost',
+    magnet: 'Fish Magnet', shield: 'Tidal Shield', boost: 'Wind Boost',
+    paused: 'Ride paused', record: 'New distance record!', over: 'Ride over',
+    resume: 'Resume ride', retry: 'Ride again', summary: (distance, fish) => `Distance ${distance} m  ·  Fish ${fish}`,
+    revived: 'Ride resumed', shieldGap: 'Shield carried you across the gap', shieldHit: 'Shield blocked the impact',
+    hitGate: 'Hit an overhead gate', hitBar: 'Hit a low barrier', hitCrates: 'Hit a crate stack', hitNet: 'Hit a fishing net', hitGap: 'Fell into the water'
+  }
+};
+
 const $=id=>document.getElementById(id);
 const paths={audio:'M3 9h4l5-4v14l-5-4H3z M15 8q4 4 0 8 M18 5q7 7 0 14',mute:'M3 9h4l5-4v14l-5-4H3z M16 9l5 6 M21 9l-5 6',full:'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5',play:'M7 4l13 8-13 8z',pause:'M8 5v14 M16 5v14',route:'M4 20l4-16 M20 20l-4-16 M12 5v3m0 3v3m0 3v3',fish:'M3 7l5 3q7-9 13 2-6 10-13 2l-5 3z M16 11h1',flag:'M5 21V3q5-3 9 0t7 0v10q-5 3-9 0t-7 0',pad:'M7 6h10q4 0 5 11-1 4-5-1l-1-2H8l-3 4q-5 3-3-5t5-7z M7 8v5m-2-3h4m6 1h1m2-3h1',magnet:'M4 4v9a8 8 0 0 0 16 0V4h-4v9a4 4 0 0 1-8 0V4z M4 8h4m8 0h4',shield:'M12 2l8 4v7q-2 6-8 9-6-3-8-9V6z M12 7v9m-4-5h8',bolt:'M14 2L4 14h7l-1 8 11-14h-8z'};
 function icon(name){const fill=['play','bolt'].includes(name)?'currentColor':'none';return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="'+fill+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'}
 document.querySelectorAll('[data-i]').forEach(i=>i.innerHTML=icon(i.dataset.i));
 function getPref(k,d){try{return localStorage.getItem('pelican-pier-v1-'+k)??d}catch{return d}}
 function setPref(k,v){try{localStorage.setItem('pelican-pier-v1-'+k,String(v))}catch{}}
+let language=getPref('language','zh-CN')==='en'?'en':'zh-CN';
+function t(key,...args){
+ const message=COPY[language][key];
+ return typeof message==='function'?message(...args):message;
+}
 const REVIVE_COST=20;
-const compactFish=new Intl.NumberFormat('zh-CN',{notation:'compact',maximumFractionDigits:1});
+const compactFish=Object.fromEntries(Object.keys(COPY).map(locale=>[locale,new Intl.NumberFormat(locale,{notation:'compact',maximumFractionDigits:1})]));
 function readWallet(fallback=0){
  const saved=Number(getPref('fishWallet',fallback));
  return Number.isSafeInteger(saved)&&saved>=0?saved:fallback;
@@ -1086,15 +1177,38 @@ function chime(kind){if(!audioOn)return;try{const A=window.AudioContext||window.
  let at=ac.currentTime+.008;for(const f of tunes[kind]||[]){const o=ac.createOscillator(),g=ac.createGain(),d=kind==='hit'?.135:.069;o.type=kind==='hit'?'triangle':'sine';o.frequency.setValueAtTime(f,at);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.060,at+.007);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(g);g.connect(ac.destination);o.start(at);o.stop(at+d+.015);at+=d*.85}
  }catch{}}
 function audioUI(){$('audio').innerHTML='<i>'+icon(audioOn?'audio':'mute')+'</i>';$('audio').setAttribute('aria-pressed',String(audioOn))}
-const powerMeta={magnet:{name:'吸鱼磁铁',icon:'magnet',css:'mag',time:10},shield:{name:'潮汐护盾',icon:'shield',css:'sh',time:15},boost:{name:'疾风冲刺',icon:'bolt',css:'bo',time:5}};
+const powerMeta={magnet:{icon:'magnet',css:'mag',time:10},shield:{icon:'shield',css:'sh',time:15},boost:{icon:'bolt',css:'bo',time:5}};
+const collisionLabels={gate:'hitGate',bar:'hitBar',crates:'hitCrates',net:'hitNet',gap:'hitGap'};
 const CRASH_DURATION=.90;
-function newRun(seed = crypto.getRandomValues(new Uint32Array(1))[0]){return {mode:'title',dist:0,fish:0,x:0,y:0,vy:0,lane:0,ground:true,deck:null,crouch:0,duckTime:0,heldDown:false,steer:0,phase:0,t:0,speed:START_SPEED,camY:0,camX:0,power:{magnet:0,shield:0,boost:0},grace:0,objects:[],course:createCourse(seed),notice:0,recBefore:best,cause:'',crash:null,revived:false,lastHud:'',inputBuffer:0}}
+function newRun(seed = crypto.getRandomValues(new Uint32Array(1))[0]){return {mode:'title',dist:0,fish:0,x:0,y:0,vy:0,lane:0,ground:true,deck:null,crouch:0,duckTime:0,heldDown:false,steer:0,phase:0,t:0,speed:START_SPEED,camY:0,camX:0,power:{magnet:0,shield:0,boost:0},grace:0,objects:[],course:createCourse(seed),notice:0,noticeKey:'',recBefore:best,cause:'',crash:null,revived:false,lastHud:'',inputBuffer:0}}
 let state=newRun(),previous=0,ready=false,pointer=null;
+function modalUI(s){
+ const paused=s.mode==='pause';
+ const distance=Math.floor(s.dist);
+ $('modalTitle').textContent=t(paused?'paused':distance>s.recBefore?'record':'over');
+ $('modalText').textContent=(paused?'':s.cause+'\n')+t('summary',distance,s.fish);
+ $('primary').textContent=t(paused?'resume':'retry');
+}
+function languageUI(){
+ document.documentElement.lang=language;
+ document.title=t('pageTitle');
+ document.querySelector('meta[name="description"]').setAttribute('content',t('pageDescription'));
+ for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=t(node.dataset.i18n);
+ for(const node of document.querySelectorAll('[data-i18n-label]'))node.setAttribute('aria-label',t(node.dataset.i18nLabel));
+ for(const node of document.querySelectorAll('[data-i18n-title]'))node.title=t(node.dataset.i18nTitle);
+ $('language').lang=language==='en'?'zh-CN':'en';
+ if(state.crash)state.cause=t(collisionLabels[state.crash.type]);
+ if(state.mode==='pause'||state.mode==='over')modalUI(state);
+ const notice=state.notice>0&&state.noticeKey?t(state.noticeKey):'';
+ $('pickup').textContent=notice;
+ $('announce').textContent=state.cause||notice;
+ hud();
+}
 function modeUI(next){const s=state;s.mode=next;s.heldDown=false;pointer=null;
  screenNode.classList.toggle('home-stage',next==='title');
  $('rescue').hidden=next!=='over'||s.revived;
  $('intro').hidden=next!=='title';$('hud').hidden=next==='title';$('touch').hidden=next!=='play';$('pause').hidden=next!=='play';$('overlay').hidden=next!=='pause'&&next!=='over';$('effects').hidden=next==='title';$('pickup').hidden=next!=='play'||s.notice<=0;$('speedfx').classList.toggle('on',next==='play'&&s.power.boost>0);
- if(next==='over'||next==='pause'){const paused=next==='pause';$('modalTitle').textContent=paused?'骑行暂停':Math.floor(s.dist)>s.recBefore?'刷新最佳距离！':'骑行结束';$('modalText').textContent=(paused?'':s.cause+'\n')+'骑行 '+Math.floor(s.dist)+' 米  ·  小鱼 '+s.fish+' 条';$('primary').textContent=paused?'继续骑行':'再骑一次';$('primary').focus({preventScroll:true})}
+ if(next==='over'||next==='pause'){modalUI(s);$('primary').focus({preventScroll:true})}
  else if(next==='title')$('start').focus({preventScroll:true});else screenNode.focus({preventScroll:true});
 }
 function start(){if(!ready)return;clearVisuals();state=newRun();beginCourse(state);camera.fov=camera.aspect<1?61:57;modeUI('play');chime('start');hud()}
@@ -1127,7 +1241,7 @@ function revive(){
  clearVisuals();
  modeUI('play');
  chime('start');
- $('announce').textContent='续骑成功';
+ $('announce').textContent=t('revived');
  hud();
 }
 function act(cmd,hold=false){const s=state;if(s.mode!=='play')return;
@@ -1137,14 +1251,14 @@ function act(cmd,hold=false){const s=state;if(s.mode!=='play')return;
  if(cmd==='jump'){if(s.ground){s.ground=false;s.vy=JUMP_VELOCITY;s.deck=null;s.duckTime=0;s.heldDown=false;chime('jump')}else if(s.vy<0)s.inputBuffer=.13}
  if(cmd==='down'){if(!s.heldDown&&s.duckTime<.2)chime('down');s.duckTime=1.05;s.heldDown=hold;if(!s.ground)s.vy=Math.min(-10,s.vy)}
 }
-function displayNotice(s,msg){s.notice=1.2;$('pickup').textContent=msg;$('pickup').hidden=false;$('announce').textContent=msg}
-function powerUp(s,type){s.power[type]=powerMeta[type].time;burst(s.x,s.y+1.10,0,type,19);chime(type);displayNotice(s,powerMeta[type].name)}
+function displayNotice(s,key){s.notice=1.2;s.noticeKey=key;const msg=t(key);$('pickup').textContent=msg;$('pickup').hidden=false;$('announce').textContent=msg}
+function powerUp(s,type){s.power[type]=powerMeta[type].time;burst(s.x,s.y+1.10,0,type,19);chime(type);displayNotice(s,type)}
 function obstacleHit(s,o){
  const fall=o.type==='gap';
  const breakable=o.type==='gate'||o.type==='bar';
  if(breakable&&(s.grace>0||s.power.boost>0)){o.used=true;burst(o.lane*LANE,o.base+1,0,'boost',7);return}
- if(s.power.shield>0){s.power.shield=0;s.grace=1.05;o.used=true;burst(s.x,s.y+1.4,0,'shield',30);chime('break');displayNotice(s,fall?'护盾托过断桥':'护盾挡住了撞击');return}
- s.cause={gate:'撞到横杆',bar:'撞到矮栏',crates:'撞到木箱',net:'撞上拦网',gap:'从断桥落水'}[o.type];
+ if(s.power.shield>0){s.power.shield=0;s.grace=1.05;o.used=true;burst(s.x,s.y+1.4,0,'shield',30);chime('break');displayNotice(s,fall?'shieldGap':'shieldHit');return}
+ s.cause=t(collisionLabels[o.type]);
  s.crash={age:0,type:o.type,side:s.lane===0?(s.steer<0?-1:1):-s.lane,obstacleAt:o.at,exitAt:o.at+(fall?o.length:0)};
  s.power.boost=0;s.power.magnet=0;
  const impactHeight=o.type==='gate'?2.1:o.type==='bar'?.62:1.02;
@@ -1258,12 +1372,12 @@ function step(dt){const s=state;const previousDistance=s.dist,previousX=s.x;s.t+
  s.objects=s.objects.filter(o=>o.fly||o.at+(o.type==='ramp'?rampLength:o.type==='gap'?o.length+CHUNK:0)>s.dist-10);hud()
 }
 function hud(){const s=state;const active=Object.keys(powerMeta).filter(k=>s.power[k]>0);
- const key=[s.mode,Math.floor(s.dist),s.fish,best,fishWallet,!!s.deck,s.notice>0,...active.map(k=>k+Math.ceil(s.power[k]))].join('|');if(key===s.lastHud)return;s.lastHud=key;
+ const key=[language,s.mode,Math.floor(s.dist),s.fish,best,fishWallet,!!s.deck,s.notice>0,...active.map(k=>k+Math.ceil(s.power[k]))].join('|');if(key===s.lastHud)return;s.lastHud=key;
  $('distance').textContent=Math.floor(s.dist);$('fish').textContent=s.fish;$('best').textContent=best;$('heightChip').hidden=!s.deck||s.y<.23;
- $('wallet').textContent=fishWallet<10000?fishWallet:compactFish.format(fishWallet);
- $('rescueBalance').textContent='余额 '+fishWallet+' 鱼币';
+ $('wallet').textContent=fishWallet<10000?fishWallet:compactFish[language].format(fishWallet);
+ $('rescueBalance').textContent=t('balance',fishWallet);
  $('revive').disabled=fishWallet<REVIVE_COST;
- $('effects').innerHTML=active.map(k=>'<span class="effect"><i class="'+powerMeta[k].css+'">'+icon(powerMeta[k].icon)+'</i>'+powerMeta[k].name+' <small>'+Math.ceil(s.power[k])+'s</small></span>').join('');
+ $('effects').innerHTML=active.map(k=>'<span class="effect"><i class="'+powerMeta[k].css+'">'+icon(powerMeta[k].icon)+'</i>'+t(k)+' <small>'+Math.ceil(s.power[k])+'s</small></span>').join('');
  $('speedfx').classList.toggle('on',s.mode==='play'&&s.power.boost>0);$('pickup').hidden=s.mode!=='play'||s.notice<=0
 }
 function frame(now){const dt=previous?Math.min(.09,Math.max(0,(now-previous)/1000)):0;previous=now;
@@ -1290,6 +1404,11 @@ function toggleAudio(){audioOn=!audioOn;setPref('sound',audioOn?'on':'off');audi
 function full(){if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(screenNode.classList.contains('expanded')){screenNode.classList.remove('expanded');return}if(screenNode.requestFullscreen)screenNode.requestFullscreen().catch(()=>screenNode.classList.add('expanded'));else screenNode.classList.add('expanded')}
 $('start').onclick=start;$('pause').onclick=pause;$('primary').onclick=()=>state.mode==='pause'?pause():start();$('home').onclick=home;$('audio').onclick=toggleAudio;$('full').onclick=full;
 $('revive').onclick=revive;
+$('language').onclick=()=>{
+ language=language==='en'?'zh-CN':'en';
+ setPref('language',language);
+ languageUI();
+};
 window.addEventListener('storage',e=>{
  if(e.key==='pelican-pier-v1-fishWallet'||e.key===null){fishWallet=readWallet();hud()}
 });
@@ -1298,7 +1417,10 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.altKey||e.ctrlKey)return
  if(e.repeat){if(state.mode==='play'&&map[key])e.preventDefault();return}
  if(key==='KeyM'){toggleAudio();return}if(key==='KeyF'){full();return}
  if((key==='KeyP'||key==='Escape')&&['pause','play'].includes(state.mode)){e.preventDefault();pause();return}
- if(e.target.closest?.('button,a[href]')&&(key==='Enter'||key==='Space')&&state.mode!=='play')return;
+ if(key==='Enter'||key==='Space'){
+   const control=e.target.closest?.('button,a[href]');
+   if(control&&(state.mode!=='play'||control.id==='language'))return;
+ }
  if(state.mode==='title'&&(key==='Enter'||key==='Space')){e.preventDefault();start();return}
  if(state.mode==='play'&&map[key]){e.preventDefault();act(map[key],map[key]==='down')}
 });
@@ -1310,5 +1432,5 @@ canvas.addEventListener('pointercancel',()=>pointer=null);
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
 function backgroundPause(){pointer=null;if(state.mode==='play')pause();previous=0}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)backgroundPause()});window.addEventListener('blur',backgroundPause);
-audioUI();hud();updateGarage();try{init3D();ready=true;requestAnimationFrame(frame)}catch(err){$('unavailable').hidden=false;console.error(err)}
+languageUI();audioUI();updateGarage();try{init3D();ready=true;requestAnimationFrame(frame)}catch(err){$('unavailable').hidden=false;console.error(err)}
 </script></body></html>
